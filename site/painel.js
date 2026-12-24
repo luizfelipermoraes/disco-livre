@@ -31,7 +31,7 @@
   const tela = document.createElement('canvas').getContext('2d');
   const mede = (t, peso) => { tela.font = `${peso} 11px -apple-system, system-ui, sans-serif`; return Math.ceil(tela.measureText(t).width); };
   const peca = (f, marca) => {
-    const l = Math.max(Math.min(mede(f.nome, 500), 72), mede(gb(f.gb), 400)) + 24;
+    const l = Math.max(Math.min(mede(f.nome, 500), 72) + (f.dentro ? 12 : 0), mede(gb(f.gb), 400)) + 24;
     return { peso: f.gb, larg: l, baixo: l + (marca ? 21 : 0) };
   };
   function repartir(pesos, min, total) {

@@ -4,7 +4,7 @@
 set -e
 cd "${0:A:h}/.."
 dest=${1:?diga a pasta das fotos}; mkdir -p "$dest"; dest=${dest:A}
-tmp=$(mktemp -d)   # o macOS limpa sozinho
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 casa=$tmp/casa; mkdir -p "$casa/Library/Logs" "$tmp/conf"
 encher() { mkdir -p "$casa/$1"; mkfile -n ${2}m "$casa/$1/x"; dd if=/dev/zero of="$casa/$1/x" bs=1m count=$2 2>/dev/null; }
 encher Library/Caches/Codex 90; encher .npm/_cacache 50; encher Library/Caches/pip 30

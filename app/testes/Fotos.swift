@@ -36,6 +36,7 @@ enum Fotos {
         e = base(); e.tela = .limpeza; telas.append(("limpeza", e))
         e = base(); e.tela = .limpeza; e.limpando = true; e.feitos = ["Codex"]; telas.append(("limpando", e))
         e = base(livre: 40.7); e.ganho = kb(6.3); e.grupos = []; telas.append(("depois", e))
+        e = base(); e.grupos = []; telas.append(("nada a limpar", e))
         e = base(); e.medindo = 0.62; telas.append(("medindo", e))
         e = base(); e.acesso = false; telas.append(("sem-acesso", e))
         e = base(); e.tela = .ajustes; telas.append(("ajustes", e))

@@ -110,7 +110,7 @@ h1 { font-size: min(15cqw, 21cqh); line-height: .97; letter-spacing: -.045em; pa
   transition: left .34s var(--mola), top .34s var(--mola), width .34s var(--mola), height .34s var(--mola), background .12s, color .12s, scale .22s var(--mola), opacity .2s;
 }
 .q b { display: block; font-weight: 500; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 1px; }
-button.q { cursor: pointer; }
+button.q { cursor: pointer; } .q:has(.seta) b { margin-right: 12px; }
 button.q:active { scale: .98; }
 .q::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity .12s; }
 @media (hover: hover) { button.q:not([disabled]):hover::after { opacity: .14; } }

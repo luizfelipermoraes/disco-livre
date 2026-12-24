@@ -140,10 +140,10 @@ func forma(_ r: CGRect, em t: CGSize = Painel.mapa) -> UnevenRoundedRectangle {
 }
 
 struct Rotulo: View {
-    var nome: String, valor: String, cor: Color, cor2: Color
+    var nome: String, valor: String, cor: Color, cor2: Color, abre = false
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(nome).font(.system(size: 11, weight: .medium)).foregroundStyle(cor).frame(height: 14)
+            Text(nome).font(.system(size: 11, weight: .medium)).foregroundStyle(cor).frame(height: 14).padding(.trailing, abre ? Mapa.seta : 0)
             Text(valor).font(.system(size: 11)).foregroundStyle(cor2).frame(height: 14)
         }
         .lineLimit(1)
@@ -186,14 +186,14 @@ struct MapaDoDisco: View {
     var abrir: (Fatia, CGRect) -> Void
 
     var body: some View {
-        let r = Mapa.dispor(fatias.map { Mapa.peca(nome: $0.nome, valor: tamanho($0.kb), kb: $0.kb) },
+        let r = Mapa.dispor(fatias.map { Mapa.peca(nome: $0.nome, valor: tamanho($0.kb), kb: $0.kb, abre: $0.abre) },
                             em: Painel.mapa, ultimaSozinha: fatias.last?.tipo == .outros)
         ZStack(alignment: .topLeading) {
             ForEach(Array(zip(fatias, r).enumerated()), id: \.element.0.id) { i, par in
                 let (f, q) = par
-                let clica = f.tipo == .pasta || f.tipo == .arquivo
+                let clica = f.abre
                 Bloco(r: q, fundo: Self.tom(f, em: fatias), clicavel: clica, ajuda: f.cam.isEmpty || f.tipo == .sistema ? "" : f.cam.replacingOccurrences(of: CLI.casa, with: "~"),
-                      rotulo: Rotulo(nome: f.nome, valor: tamanho(f.kb), cor: .white, cor2: Cor.sobreBloco2),
+                      rotulo: Rotulo(nome: f.nome, valor: tamanho(f.kb), cor: .white, cor2: Cor.sobreBloco2, abre: clica),
                       acao: { if clica { abrir(f, q) } }) { sobre in
                     if clica {
                         Image(systemName: f.tipo == .pasta ? "chevron.right" : "arrow.up.forward")
@@ -496,12 +496,13 @@ struct PainelView: View {
         } else if e.totalMarcado > 0 {
             Button { e.irLimpar() } label: { Text("Limpar \(tamanho(e.totalMarcado))…").rola(Double(e.totalMarcado)) }
                 .buttonStyle(Capsula(amarelo: true))
-        } else if let g = e.grupos {
-            if g.isEmpty {
-                Text("Nada a limpar").font(.system(size: 13)).foregroundStyle(Cor.texto2).padding(.trailing, Painel.recuoTexto)
-            } else {
-                Button("Revisar…") { e.irLimpar() }.buttonStyle(Capsula())
-            }
+        } else if e.grupos?.contains(where: { $0.aberto == nil }) == true {
+            Button("Revisar…") { e.irLimpar() }.buttonStyle(Capsula())
+        } else {
+            // nada a liberar, ou ainda procurando: o botão guarda o lugar, apagado
+            Button("Limpar") {}.buttonStyle(Capsula()).disabled(true)
+                .help(e.grupos == nil ? "Procurando o que limpar…"
+                      : e.grupos?.first?.aberto.map { "Feche o \($0) para limpar" } ?? "Nada a limpar")
         }
     }
 

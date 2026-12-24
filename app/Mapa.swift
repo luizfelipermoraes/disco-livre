@@ -7,6 +7,8 @@ enum Mapa {
     static let alturaMinima: CGFloat = 44
     /// Abaixo disso a marca de seleção vai pro lado do texto, no meio do bloco.
     static let baixo: CGFloat = 62
+    /// Espaço à direita do nome pra seta que aparece ao passar o mouse.
+    static let seta: CGFloat = 12
 
     struct Peca { var peso: Double; var largura: CGFloat; var larguraBaixo: CGFloat }
 
@@ -14,8 +16,8 @@ enum Mapa {
         (s as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 11, weight: peso)]).width.rounded(.up)
     }
 
-    static func peca(nome: String, valor: String, kb: Int64, marca: Bool = false) -> Peca {
-        let n = min(larguraDoTexto(nome, peso: .medium), 72), v = larguraDoTexto(valor, peso: .regular)
+    static func peca(nome: String, valor: String, kb: Int64, marca: Bool = false, abre: Bool = false) -> Peca {
+        let n = min(larguraDoTexto(nome, peso: .medium), 72) + (abre ? seta : 0), v = larguraDoTexto(valor, peso: .regular)
         return Peca(peso: Double(max(kb, 1)), largura: max(n, v) + 24, larguraBaixo: max(n, v) + 24 + (marca ? 21 : 0))
     }
 

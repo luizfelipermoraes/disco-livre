@@ -170,6 +170,7 @@ struct ResultadoLimpeza: Decodable { var liberadoKb: Int64; var lixeiraKb: Int64
 struct Fatia: Identifiable, Equatable {
     enum Tipo { case pasta, arquivo, sistema, outros }
     var id: String { cam.isEmpty ? "outros" : cam }
+    var abre: Bool { tipo == .pasta || tipo == .arquivo }   // tem a seta
     var nome: String; var kb: Int64; var cam: String; var tipo: Tipo
 }
 
