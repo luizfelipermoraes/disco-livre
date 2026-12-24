@@ -35,9 +35,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             if CLI.deTeste == nil { await Instalador.garantir() }
             if peloLogin { await estado.preparar() } else { abrir() }
+            await estado.conferirVersao()
         }
         Timer.scheduledTimer(withTimeInterval: 600, repeats: true) { [weak self] _ in
-            Task { @MainActor in await self?.estado.atualizar() }
+            Task { @MainActor in await self?.estado.atualizar(); await self?.estado.conferirVersao() }
         }
     }
 

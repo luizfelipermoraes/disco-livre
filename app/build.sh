@@ -24,6 +24,7 @@ iconutil -c icns "$TMP/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns
 
 # a ferramenta e a skill vão dentro do app (autoinstalação pra quem baixa o .dmg)
 cp ../bin/disco-livre "$APP/Contents/Resources/disco-livre"
+cp ../instalar.sh "$APP/Contents/Resources/instalar.sh"   # é com ele que o app se atualiza
 cp -R ../skill/disco-livre "$APP/Contents/Resources/skill-disco-livre"
 
 cat > "$APP/Contents/Info.plist" <<EOF

@@ -29,23 +29,25 @@ Mostra o que ocupa espaço, limpa o que se recria sozinho e avisa antes de falta
 - **Meta de espaço livre.** Abaixo dela, o ícone da barra muda e você recebe um aviso.
 - **Terminal completo.** A análise e a limpeza também funcionam pelo comando `disco-livre`.
 - **Skill para IA.** O Claude Code e o Codex aprendem a analisar o Mac e a pedir permissão antes de limpar.
-- **Tudo no seu Mac.** Sem conta, sem coleta de dados e sem atualização automática.
+- **Tudo no seu Mac.** Sem conta e sem coleta de dados. O app só acessa a internet para ver, uma vez por dia, se há versão nova no GitHub, e para baixá-la quando você pede.
 
 ## Instalar
 
-Precisa do macOS 13 ou mais novo, Intel ou Apple Silicon, e das Ferramentas de Linha de Comando da Apple (`xcode-select --install`).
+Precisa do macOS 13 ou mais novo, Intel ou Apple Silicon.
+
+### Pelo .dmg
+
+1. Baixe o **[DiscoLivre.dmg](https://github.com/luizfelipermoraes/disco-livre/releases/latest/download/DiscoLivre.dmg)**.
+2. Abra o arquivo e arraste o **Disco Livre** para **Applications**.
+3. Abra o app. Na primeira vez, o macOS avisa que não conseguiu verificar o desenvolvedor: vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+
+### Pelo Terminal
 
 ```bash
-git clone https://github.com/luizfelipermoraes/disco-livre.git
-cd disco-livre
-./install.sh
+zsh -c "$(curl -fsSL https://raw.githubusercontent.com/luizfelipermoraes/disco-livre/main/instalar.sh)"
 ```
 
-O instalador pergunta a sua meta, compila o app no próprio Mac e o abre na barra de menus. Para instalar sem perguntas:
-
-```bash
-./install.sh --sim --meta 30 --vigia sim --auto-limpeza nao
-```
+Baixa o mesmo app, confere o arquivo e o abre na barra de menus, sem o aviso do macOS.
 
 ### Acesso ao disco
 
@@ -59,11 +61,9 @@ O app não tem assinatura paga da Apple, então o macOS pede esse acesso de novo
 
 ### Atualizar
 
-```bash
-git pull && ./install.sh
-```
+Quando sai uma versão nova, um ponto aparece na engrenagem do painel. Abra os **Ajustes** e clique em **Atualizar**. Pelo Terminal, use `disco-livre atualizar`.
 
-Suas configurações são mantidas.
+Suas configurações são mantidas. O acesso ao disco precisa ser dado de novo.
 
 ## Como funciona
 
@@ -159,8 +159,18 @@ bin/      ferramenta de terminal (zsh)
 skill/    skill para o Claude Code e o Codex
 ```
 
+Para compilar e instalar a partir do código, com as Ferramentas de Linha de Comando da Apple (`xcode-select --install`):
+
+```bash
+git clone https://github.com/luizfelipermoraes/disco-livre.git
+cd disco-livre
+./install.sh
+```
+
 ```bash
 app/build.sh                      # gera app/build/Disco Livre.app
+app/dmg.sh                        # gera app/build/DiscoLivre.dmg
+app/testes/instalacao.sh          # testa instalar e atualizar pelo .dmg, em pastas falsas
 app/testes/fluxo.sh <pasta>       # usa o app de verdade, em simulação
 app/testes/fotos.sh <pasta>       # fotografa todas as telas, em claro e escuro
 app/testes/fotos.sh assets leiame # refaz as imagens deste README
@@ -178,8 +188,6 @@ Partimos da versão 1.4.1 do [projeto original](https://github.com/Willclaf/disc
 | **Limpeza** | Lista de itens | Blocos por app, no mesmo mapa |
 | **Visual** | Verde, laranja e vermelho | Cinza, com amarelo só para o que vai ser limpo |
 | **Ícone** | Disco em anel | Novo, no app e na barra de menus |
-| **Instalação** | `.dmg` pronto ou Terminal | Compilado no próprio Mac |
-| **Atualização** | Avisa quando há versão nova | Manual, com `git pull` |
 
 As versões seguem caminhos separados, e este fork não é mantido nem endossado pelo autor original. Se o Disco Livre te ajudou, [apoie o trabalho dele](https://github.com/Willclaf/disco-livre#apoie).
 

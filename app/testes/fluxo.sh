@@ -11,5 +11,7 @@ encher Library/Caches/Codex 90; encher .npm/_cacache 50; encher Library/Caches/p
 encher Library/Caches/pnpm 20;  encher Library/Caches/Yarn 12; encher Documents 40
 mkdir -p "$casa"/pasta{1..12}
 print "META_GB=20" > "$tmp/conf/config"
+print -r -- '{"tag_name":"v99.0.0"}' > "$tmp/latest"   # versão nova de mentira, com um .dmg que não existe
 swiftc -swift-version 5 -parse-as-library -D FOTOS Marca.swift Mapa.swift Movimento.swift Motor.swift Telas.swift DiscoLivre.swift testes/Fluxo.swift -o "$tmp/fluxo"
+export DISCO_LIVRE_API="file://$tmp/latest" DISCO_LIVRE_DMG="file://$tmp/nada.dmg" DISCO_LIVRE_DESTINO="$tmp/Apps"
 HOME=$casa DISCO_LIVRE_CLI="$PWD/../bin/disco-livre" DISCO_LIVRE_DIR="$tmp/conf" DISCO_LIVRE_SIMULAR=lento "$tmp/fluxo" "$dest"

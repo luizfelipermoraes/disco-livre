@@ -136,6 +136,7 @@ struct ItemLimpeza: Decodable, Identifiable {
     var nome: String; var desc: String; var nota: String; var lixeira: Bool
 }
 struct Analise: Decodable { var itens: [ItemLimpeza] }
+struct Versao: Decodable { var nova: String }
 struct ResultadoLimpeza: Decodable { var liberadoKb: Int64; var lixeiraKb: Int64 }
 
 /// Um bloco do mapa do disco.
@@ -212,6 +213,11 @@ final class Estado: ObservableObject {
     @Published var ganho: Int64?
     @Published var naLixeira: Int64 = 0
     @Published var iniciaComMac = SMAppService.mainApp.status == .enabled
+
+    enum Atualizacao: Equatable { case parada, baixando, falhou }
+    @Published var novaVersao: String?        // nil = já está em dia
+    @Published var atualizacao: Atualizacao = .parada
+    private var conferirDepoisDe = Date.distantPast
 
     var aoMudar: (() -> Void)?
     private var comando: CLI.Comando?
@@ -481,6 +487,38 @@ final class Estado: ObservableObject {
             _ = Estado.temAcesso()   // põe o app de volta na lista
         }
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")!)
+    }
+
+    // ── versão nova ──
+
+    /// Pergunta ao GitHub uma vez por dia. Sem resposta, tenta de novo em uma hora.
+    func conferirVersao() async {
+        guard Date() > conferirDepoisDe, atualizacao != .baixando else { return }
+        conferirDepoisDe = Date().addingTimeInterval(3600)
+        guard let v = CLI.ler(Versao.self, await CLI.rodar(["dados", "versao"])) else { return }
+        conferirDepoisDe = Date().addingTimeInterval(24 * 3600)
+        novaVersao = v.nova.isEmpty ? nil : v.nova
+    }
+
+    /// Baixa e troca o app. Dando certo, o instalador encerra este e abre o novo; só volta aqui se falhar.
+    func atualizarApp() {
+        guard atualizacao != .baixando else { return }
+        atualizacao = .baixando
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        p.arguments = [CLI.caminho, "atualizar"]
+        // sem Pipe: o instalador continua depois que este app fecha
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        p.standardInput = FileHandle.nullDevice
+        p.terminationHandler = { p in
+            let ok = p.terminationStatus == 0
+            Task { @MainActor in
+                self.atualizacao = ok ? .parada : .falhou
+                if ok { self.novaVersao = nil }
+            }
+        }
+        do { try p.run() } catch { atualizacao = .falhou }
     }
 
     func historico() {

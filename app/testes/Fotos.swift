@@ -38,10 +38,13 @@ enum Fotos {
         e = base(); e.medindo = 0.62; telas.append(("medindo", e))
         e = base(); e.acesso = false; telas.append(("sem-acesso", e))
         e = base(); e.tela = .ajustes; telas.append(("ajustes", e))
+        e = base(); e.novaVersao = "2.3.0"; telas.append(("versão nova", e))
+        e = base(); e.tela = .ajustes; e.novaVersao = "2.3.0"; telas.append(("ajustes com versão nova", e))
+        e = base(); e.tela = .ajustes; e.novaVersao = "2.3.0"; e.atualizacao = .falhou; telas.append(("não atualizou", e))
         for escuro in [false, true] {
             NSApplication.shared.appearance = NSAppearance(named: escuro ? .darkAqua : .aqua)
             let folha = VStack(alignment: .leading, spacing: 24) {
-                ForEach(0..<3) { l in
+                ForEach(0..<4) { l in
                     HStack(alignment: .top, spacing: 24) {
                         ForEach(0..<3) { c in
                             PainelView().environmentObject(telas[l * 3 + c].1)

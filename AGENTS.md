@@ -7,7 +7,7 @@ Você é um assistente de IA (Claude Code, Codex, Cursor etc.) e a pessoa pediu 
 - `bin/disco-livre`: ferramenta de terminal (zsh puro, sem dependências) que analisa o disco, limpa lixo seguro e vigia o espaço livre.
 - `app/`: app da barra de menus "Disco Livre" (SwiftUI). O instalador compila com `swiftc`.
 - `skill/disco-livre/SKILL.md`: skill pro Claude Code / Codex usar a ferramenta.
-- `instalar.sh` (clona e instala), `install.sh` / `uninstall.sh`: instalação e remoção.
+- `instalar.sh`: baixa o `.dmg` da última versão e instala (também é o atualizador, dentro do app). `install.sh`: compila e instala a partir do código. `uninstall.sh`: remove.
 
 Só funciona em **macOS 13 ou mais novo** (Intel ou Apple Silicon).
 
@@ -22,7 +22,7 @@ O objetivo é que a pessoa termine **impressionada**: instalou e já viu quantos
    - Se quer a vigilância automática (padrão **sim**)
    - Se quer que ele limpe o lixo seguro sozinho quando passar da meta (padrão **não**)
 
-3. **Instale sem perguntas interativas.** Precisa das Ferramentas de Linha de Comando da Apple (`xcode-select --install`).
+3. **Instale sem perguntas interativas.** Precisa das Ferramentas de Linha de Comando da Apple (`xcode-select --install`). Se a pessoa não tiver, use `./instalar.sh`, que baixa o app pronto, e depois ajuste com `disco-livre config`.
    ```bash
    ./install.sh --sim --meta 30 --vigia sim --auto-limpeza nao
    ```
@@ -70,7 +70,7 @@ O objetivo é que a pessoa termine **impressionada**: instalou e já viu quantos
 | Análise geral | Talvez "… quer acessar a pasta Downloads" | "É pra achar instaladores velhos (.dmg) esquecidos" |
 | Primeira notificação | "Editor de Scripts quer enviar notificações" | "É o aviso de pouco espaço, pode permitir" |
 | Depois de instalar outra versão | "Sem acesso ao disco", mesmo com o app ligado nos Ajustes | "A permissão vale só pra versão anterior. Clique em **Dar acesso**, ligue o Disco Livre na lista e aceite **Encerrar e Reabrir**" |
-| Abrir o app | Nada (é compilado no próprio Mac, não vem da internet) | — |
+| Abrir o app | Baixado pelo navegador: "não foi possível verificar o desenvolvedor". Pelo Terminal ou compilado: nada | "O app não tem assinatura paga da Apple. Em Ajustes do Sistema › Privacidade e Segurança, clique em **Abrir Mesmo Assim**" |
 | Medir pastas | Talvez "Disco Livre quer acessar dados de outros apps" | "É só pra medir o tamanho das pastas, não lê o conteúdo" |
 
 ## Usar depois de instalado
@@ -98,4 +98,7 @@ Remove ferramenta, app, skill, configuração e vigilância. Não desfaz nada qu
 - `app/testes/fotos.sh <pasta>` fotografa todas as telas em claro e escuro. `app/testes/fotos.sh assets leiame` refaz as imagens do README (disco inventado; nunca use print de um Mac real). `app/testes/fluxo.sh <pasta>` usa o app de verdade, em simulação e com uma pasta pessoal falsa. Com `DISCO_LIVRE_QUADROS=1 DISCO_LIVRE_RITMO=8` ele fotografa as transições em câmera lenta (`DISCO_LIVRE_SEM_MOVIMENTO=1` simula o "Reduzir movimento").
 - App: `app/build.sh` gera `app/build/Disco Livre.app` (universal, assinado ad-hoc).
 - **Testes sem apagar nada:** `DISCO_LIVRE_SIMULAR=1` faz a ferramenta executar tudo, menos apagar (registra em `$DISCO_LIVRE_DIR/simulado.log`). Use sempre isso ao testar limpeza numa máquina real.
-- **Nova versão:** suba `VERSAO` em `bin/disco-livre` e rode `./install.sh`. Não há release nem atualização automática.
+- **Nova versão:** suba `VERSAO` em `bin/disco-livre`, rode `app/dmg.sh` e `app/testes/instalacao.sh`, junte na `main` e publique:
+  `gh release create vX.Y.Z app/build/DiscoLivre.dmg app/build/DiscoLivre.dmg.sha256 --repo luizfelipermoraes/disco-livre --title "Disco Livre X.Y.Z"`
+  Quem já tem o app vê um ponto na engrenagem e atualiza pelos Ajustes. Só funciona com o repositório público (o app não usa senha nem token).
+- `dados versao` devolve `{"nova":"X.Y.Z"}` (vazio = em dia). `DISCO_LIVRE_API` e `DISCO_LIVRE_DMG` trocam os endereços nos testes.

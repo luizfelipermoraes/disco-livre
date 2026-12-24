@@ -310,7 +310,7 @@ struct PainelView: View {
             } else {
                 topo("Limpeza", voltar: true) { EmptyView() }.transition(.deslizar(10))
             }
-        case .ajustes: topo("Ajustes", voltar: true) { EmptyView() }.transition(.deslizar(10))
+        case .ajustes: topo("Ajustes", voltar: true, rente: true) { botaoAtualizar }.transition(.deslizar(10))
         }
     }
 
@@ -332,7 +332,7 @@ struct PainelView: View {
 
     // ── peças comuns ──
 
-    func topo<D: View>(_ titulo: String, voltar: Bool, @ViewBuilder detalhe: () -> D) -> some View {
+    func topo<D: View>(_ titulo: String, voltar: Bool, rente: Bool = false, @ViewBuilder detalhe: () -> D) -> some View {
         HStack(spacing: 10) {
             if voltar {
                 BotaoIcone(simbolo: "chevron.left", nome: "Voltar") { e.voltar() }
@@ -343,7 +343,7 @@ struct PainelView: View {
             Spacer(minLength: 8)
             detalhe().font(.system(size: 13)).foregroundStyle(Cor.texto2).lineLimit(1).fixedSize()
         }
-        .padding(.leading, voltar ? 0 : Painel.recuoTexto).padding(.trailing, Painel.recuoTexto)
+        .padding(.leading, voltar ? 0 : Painel.recuoTexto).padding(.trailing, rente ? 0 : Painel.recuoTexto)
         .frame(height: 28)
     }
 
@@ -375,7 +375,28 @@ struct PainelView: View {
     }
 
     var botaoAjustes: some View {
-        BotaoIcone(simbolo: "gearshape", nome: "Ajustes") { e.tela = .ajustes }
+        BotaoIcone(simbolo: "gearshape", nome: e.novaVersao == nil ? "Ajustes" : "Ajustes: versão nova") { e.tela = .ajustes }
+            .overlay(alignment: .topTrailing) {
+                if e.novaVersao != nil {
+                    Circle().fill(Cor.texto).frame(width: 6, height: 6).padding(4).allowsHitTesting(false).transition(.troca)
+                }
+            }
+            .animation(Mola.marca, value: e.novaVersao)
+    }
+
+    /// Só aparece quando há versão nova.
+    var botaoAtualizar: some View {
+        ZStack(alignment: .trailing) {
+            if let v = e.novaVersao {
+                Button { e.atualizarApp() } label: {
+                    Text(e.atualizacao == .baixando ? "Atualizando…" : e.atualizacao == .falhou ? "Tentar de novo" : "Atualizar para \(v)")
+                        .id(e.atualizacao).transition(.troca)
+                }
+                .buttonStyle(Capsula()).disabled(e.atualizacao == .baixando).transition(.troca)
+            }
+        }
+        .animation(Mola.tela, value: e.novaVersao)
+        .animation(Mola.tela, value: e.atualizacao)
     }
 
     func area<C: View>(@ViewBuilder _ c: () -> C) -> some View {

@@ -134,7 +134,12 @@ enum Fluxo {
 
         await clicar(33, 324)
         confere("abre os Ajustes na altura certa", e.tela == .ajustes && app.painel.frame.height == Painel.alturaAjustes)
+        confere("avisa da versão nova", e.novaVersao == "99.0.0")
         foto("7-ajustes")
+        await clicar(280, 28)
+        confere("Atualizar que falha oferece tentar de novo", await ate(8) { e.atualizacao == .falhou })
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        foto("8-tentar-de-novo")
         let meta = e.leve?.metaGb ?? 0
         await clicar(302, 76)
         confere("+ sobe a meta de 5 em 5", e.leve?.metaGb == meta + 5)
