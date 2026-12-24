@@ -1,0 +1,7 @@
+{
+  "name": "diskgrid",
+  // A conta vem de CLOUDFLARE_ACCOUNT_ID, no .env (fora do repositório).
+  "compatibility_date": "2026-12-24",
+  // Só arquivos: nenhum código roda no servidor. Endereço que não existe recebe a 404.html.
+  "assets": { "directory": "./site", "not_found_handling": "404-page" }
+}

@@ -11,6 +11,8 @@ Mostra o que ocupa espaço, limpa o que se recria sozinho e avisa antes de falta
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI-3D3D40?style=flat-square)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-FFCC00?style=flat-square)](LICENSE)
 
+**[Ver a página e testar o painel](https://diskgrid.flabs.workers.dev)**
+
 [Instalar](#instalar) · [Como funciona](#como-funciona) · [O que ele apaga](#o-que-ele-apaga) · [Terminal](#terminal) · [Sobre este fork](#sobre-este-fork)
 
 <picture>
@@ -26,7 +28,7 @@ Mostra o que ocupa espaço, limpa o que se recria sozinho e avisa antes de falta
 
 - **Mapa do disco.** Cada bloco tem o tamanho do que ocupa. Clique para ver o que há dentro.
 - **Limpeza com escolha.** Você vê cada item antes, e só o que está em amarelo sai.
-- **Meta de espaço livre.** Abaixo dela, o ícone da barra muda e você recebe um aviso.
+- **Meta de espaço livre.** Abaixo dela, o bloco do ícone na barra fica amarelo e você recebe um aviso. Abaixo da metade, ele fica vermelho.
 - **Terminal completo.** A análise e a limpeza também funcionam pelo comando `diskgrid`.
 - **Skill para IA.** O Claude Code e o Codex aprendem a analisar o Mac e a pedir permissão antes de limpar.
 - **Tudo no seu Mac.** Sem conta e sem coleta de dados. O app só acessa a internet para ver, uma vez por dia, se há versão nova no GitHub, e para baixá-la quando você pede.
@@ -159,6 +161,7 @@ Arrastar o app para a Lixeira não basta, porque a vigilância continua ligada.
 app/      app da barra de menus (SwiftUI, sem dependências)
 bin/      ferramenta de terminal (zsh)
 skill/    skill para o Claude Code e o Codex
+site/     página na web (HTML, CSS e JavaScript)
 ```
 
 Para compilar e instalar a partir do código, com as Ferramentas de Linha de Comando da Apple (`xcode-select --install`):
@@ -188,7 +191,7 @@ Partimos da versão 1.4.1 do [projeto original](https://github.com/Willclaf/disc
 |---|---|---|
 | **Painel** | Resumo com anel e lista de detalhes | Mapa do disco em blocos |
 | **Limpeza** | Lista de itens | Blocos por app, no mesmo mapa |
-| **Visual** | Verde, laranja e vermelho | Cinza, com amarelo só para o que vai ser limpo |
+| **Visual** | Verde, laranja e vermelho | Cinza, com amarelo no que vai ser limpo e vermelho quando o espaço está crítico |
 | **Nome** | Disco Livre | DiskGrid, desde a versão 3.0 |
 | **Ícone** | Disco em anel | Novo, no app e na barra de menus |
 

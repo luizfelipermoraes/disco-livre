@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiskGrid: seu Mac está cheio de quê?</title>
+<meta name="description" content="Um app de barra de menus que desenha o disco do Mac em blocos, limpa caches e avisa quando o espaço livre passa do limite que você escolheu. Grátis, de código aberto.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141415" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://diskgrid.flabs.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://diskgrid.flabs.workers.dev/">
+<meta property="og:title" content="DiskGrid: seu Mac está cheio de quê?">
+<meta property="og:description" content="App de barra de menus que mostra cada pasta no tamanho que ela ocupa e limpa o cache. Grátis.">
+<meta property="og:image" content="https://diskgrid.flabs.workers.dev/capa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O painel do DiskGrid, com o disco desenhado em blocos.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="stylesheet" href="estilo.css">
+<script src="painel.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="icone" viewBox="0 0 256 256">
+    <path class="i-disco" d="M122.5 113.5L122.5 56.45A9 9 0 0 0 111.71 47.63A82 82 0 1 0 208.37 144.29A9 9 0 0 0 199.55 133.5L142.5 133.5A20 20 0 0 1 122.5 113.5Z"/>
+    <path class="i-bloco" d="M142.5 46H188A22 22 0 0 1 210 68V113.5A9 9 0 0 1 201 122.5H142.5A9 9 0 0 1 133.5 113.5V55A9 9 0 0 1 142.5 46Z"/>
+  </symbol>
+</svg>
+
+<main id="inicio">
+  <section class="mapa palco" aria-label="Abertura">
+    <div class="b escuro titulo-b">
+      <p class="marca"><span class="icone" aria-hidden="true"><svg><use href="#icone"/></svg></span>DiskGrid</p>
+      <h1>Seu Mac está cheio de quê?</h1>
+      <p class="lide">Um app de barra de menus que mostra cada pasta no tamanho que ela ocupa e limpa o cache.</p>
+    </div>
+    <div class="b bloco-livre">
+      <div class="moldura"><div id="painel" role="group" aria-label="Painel do DiskGrid"></div></div>
+      <p class="convite">Pode mexer, o disco é de mentira.</p>
+    </div>
+    <a class="b atalho a1" href="#instalar"><svg class="aplicativos" aria-hidden="true" viewBox="0 0 96 96"><path class="aba" d="M6 24a10 10 0 0 1 10-10h18a10 10 0 0 1 7.4 3.3L46 22h34a10 10 0 0 1 10 10v10H6Z"/><rect class="frente" x="6" y="30" width="84" height="54" rx="10"/><path class="letra" d="M37 70l11-25 11 25M41 61.5h14"/></svg><b>Instalar</b></a>
+    <a class="b baixar" href="https://github.com/luizfelipermoraes/diskgrid/releases/latest/download/DiskGrid.dmg"><b>Baixar para Mac</b><span>Grátis, para macOS 13 ou mais novo</span></a>
+    <a class="b atalho a2" href="#duvidas"><i aria-hidden="true">?</i><b>Dúvidas</b></a>
+    <p id="aviso" class="oculto" aria-live="polite"></p>
+  </section>
+
+  <section class="mapa limpeza" aria-labelledby="t-limpeza">
+    <div class="b cabeca">
+      <h2 id="t-limpeza">O que dá para limpar</h2>
+      <p>Os apps refazem o que já vem marcado. O resto é você quem escolhe.</p>
+      <output id="soma">16,7 GB</output>
+    </div>
+    <button type="button" class="b l alto camera" aria-pressed="true" data-gb="8"><b>Camera Raw</b><p>Prévias de fotos RAW.</p><span class="arte" aria-hidden="true"><svg viewBox="0 0 340 170"><defs><clipPath id="f1"><rect width="222" height="170" rx="8"/></clipPath><clipPath id="f2"><rect x="230" width="110" height="81" rx="8"/></clipPath><clipPath id="f3"><rect x="230" y="89" width="110" height="81" rx="8"/></clipPath></defs>
+<g clip-path="url(#f1)"><path class="x1" d="M0 0h222v170H0z"/><circle class="x2" cx="166" cy="48" r="20"/><path class="x2" d="M0 142l64-72 52 58 34-34 72 66v10H0z"/><path class="x3" d="M0 170v-18l70-26 82 30 70-14v28z"/></g>
+<g clip-path="url(#f2)"><path class="x1" d="M230 0h110v81H230z"/><circle class="x2" cx="285" cy="50" r="24"/><path class="x3" d="M230 50h110v31H230z"/></g>
+<g clip-path="url(#f3)"><path class="x1" d="M230 89h110v81H230z"/><circle class="x3" cx="285" cy="122" r="15"/><path class="x3" d="M252 176a33 33 0 0 1 66 0z"/></g></svg></span><span class="n">8,0<small> GB</small></span><svg class="ok-l" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2"/><path d="M5.9 10.4l2.8 2.9 5.3-6.6"/></svg></button>
+    <button type="button" class="b l alto xcode" aria-pressed="true" data-gb="4.6"><b>Xcode</b><p>Sobras de compilação.</p><span class="arte" aria-hidden="true"><svg viewBox="0 0 340 170"><rect class="x1" y="0" width="340" height="26" rx="8"/><rect class="x3" y="0" width="250" height="26" rx="8"/><rect class="x1" y="36" width="340" height="26" rx="8"/><rect class="x2" y="36" width="300" height="26" rx="8"/><rect class="x1" y="72" width="340" height="26" rx="8"/><rect class="x2" y="72" width="190" height="26" rx="8"/><rect class="x1" y="108" width="340" height="26" rx="8"/><rect class="x3" y="108" width="260" height="26" rx="8"/><rect class="x1" y="144" width="340" height="26" rx="8"/><rect class="x2" y="144" width="140" height="26" rx="8"/></svg></span><span class="n">4,6<small> GB</small></span><svg class="ok-l" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2"/><path d="M5.9 10.4l2.8 2.9 5.3-6.6"/></svg></button>
+    <button type="button" class="b l chrome" aria-pressed="true" data-gb="2.4"><b>Chrome</b><p>Cópias de sites. Suas senhas ficam.</p><span class="n">2,4<small> GB</small></span><svg class="ok-l" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2"/><path d="M5.9 10.4l2.8 2.9 5.3-6.6"/></svg></button>
+    <button type="button" class="b l npm" aria-pressed="true" data-gb="1.1"><b>npm</b><p>Pacotes que ele baixa de novo.</p><span class="n">1,1<small> GB</small></span><svg class="ok-l" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2"/><path d="M5.9 10.4l2.8 2.9 5.3-6.6"/></svg></button>
+    <button type="button" class="b l logs" aria-pressed="true" data-gb=".6"><b>Logs</b><p>Registros com mais de 7 dias.</p><span class="n">0,6<small> GB</small></span><svg class="ok-l" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2"/><path d="M5.9 10.4l2.8 2.9 5.3-6.6"/></svg></button>
+    <button type="button" class="b l inst" aria-pressed="false" data-gb="3.2"><b>Instaladores</b><p>Esquecidos em Downloads. Vão para a Lixeira.</p><span class="n">3,2<small> GB</small></span><svg class="ok-l" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2"/><path d="M5.9 10.4l2.8 2.9 5.3-6.6"/></svg></button>
+  </section>
+
+  <section class="mapa avisa" aria-labelledby="t-meta">
+    <div class="b meta">
+      <div>
+      <h2 id="t-meta">Abaixo de <span class="passo"><button type="button" aria-label="Diminuir a meta">−</button><span id="meta" aria-live="polite">30 GB</span><button type="button" aria-label="Aumentar a meta">+</button></span> ele avisa</h2>
+      <p>Ele confere o espaço a cada 3 horas. O bloco do ícone fica amarelo e, abaixo da metade, vermelho.</p>
+      <div class="na-barra" data-nivel="abaixo" aria-hidden="true"><svg viewBox="2 2 14 14"><path d="M5.5 2.75H7A1.25 1.25 0 0 1 8.25 4v4.5A1.25 1.25 0 0 0 9.5 9.75H14A1.25 1.25 0 0 1 15.25 11v1.5a2.75 2.75 0 0 1-2.75 2.75h-7a2.75 2.75 0 0 1-2.75-2.75v-7A2.75 2.75 0 0 1 5.5 2.75Z"/><rect x="10.5" y="2" width="5.5" height="5.5" rx="1.6"/></svg>24 GB</div>
+      </div>
+      <div class="dia" aria-hidden="true"><i data-gb="44" style="height:88%"></i><i data-gb="43" style="height:86%"></i><i data-gb="41" style="height:82%"></i><i data-gb="40" style="height:80%"></i><i data-gb="36" style="height:72%"></i><i data-gb="33" style="height:66%"></i><i class=baixo data-gb="29" style="height:58%"></i><i class=baixo data-gb="24" style="height:48%"><em>24 GB</em></i><span class="limite"><b>30 GB</b></span><small>ontem</small><small>agora</small></div>
+    </div>
+  </section>
+
+  <section class="mapa instalar" id="instalar" aria-labelledby="t-instalar">
+    <h2 id="t-instalar" class="oculto">Instalar</h2>
+    <div class="b passo1">
+      <h3>1. Arraste para Applications</h3>
+      <p><a href="https://github.com/luizfelipermoraes/diskgrid/releases/latest/download/DiskGrid.dmg">Baixe o .dmg</a>, abra e arraste o ícone.</p>
+      <div class="itens" aria-hidden="true"><span class="icone"><svg><use href="#icone"/></svg></span><svg class="arraste" viewBox="0 0 64 24"><path d="M2 12h58M50 3l10 9-10 9"/></svg><svg class="aplicativos" viewBox="0 0 96 96"><path class="aba" d="M6 24a10 10 0 0 1 10-10h18a10 10 0 0 1 7.4 3.3L46 22h34a10 10 0 0 1 10 10v10H6Z"/><rect class="frente" x="6" y="30" width="84" height="54" rx="10"/><path class="letra" d="M37 70l11-25 11 25M41 61.5h14"/></svg></div>
+    </div>
+    <div class="b passo2">
+      <h3>2. Libere na primeira vez</h3>
+      <p>O app não tem a assinatura paga da Apple. Em Ajustes do Sistema › Privacidade e Segurança, clique em Abrir Mesmo Assim.</p>
+      <div class="ajuste" aria-hidden="true"><b>Privacidade e Segurança</b><div><span class="icone"><svg><use href="#icone"/></svg></span><span class="nome">DiskGrid</span><em>Abrir Mesmo Assim</em></div></div>
+    </div>
+    <div class="b passo3">
+      <h3>3. Dê acesso ao disco</h3>
+      <p>No painel, clique em Dar acesso e ligue o DiskGrid na lista. O macOS pede de novo a cada versão.</p>
+      <div class="ajuste" aria-hidden="true"><b>Acesso Total ao Disco</b><div><span class="icone"><svg><use href="#icone"/></svg></span><span class="nome">DiskGrid</span><span class="liga"></span></div></div>
+    </div>
+    <div class="b escuro terminal">
+      <h3>Ou cole no Terminal e pule o passo 2</h3>
+      <div class="linha"><code id="linha">zsh -c "$(curl -fsSL https://<wbr>raw.githubusercontent.com/<wbr>luizfelipermoraes/<wbr>diskgrid/<wbr>main/<wbr>instalar.sh)"</code><button type="button" class="botao" id="copiar"><span>Copiar</span></button></div>
+    </div>
+  </section>
+
+  <section class="mapa duvidas" id="duvidas" aria-labelledby="t-duvidas">
+    <h2 id="t-duvidas" class="oculto">Dúvidas</h2>
+    <dl>
+      <div class="b dados"><dt>Ele envia meus dados?</dt><dd>Não. Uma vez por dia ele pergunta ao GitHub se há versão nova, e só.</dd><dd class="ajuste" aria-hidden="true"><b>Ajustes</b><div><span class="icone"><svg><use href="#icone"/></svg></span><span class="nome">DiskGrid</span><em class="neutro">Atualizar</em></div></dd></div>
+      <div class="b escuro foto"><dt>Ele pode apagar uma foto minha?</dt><dd><strong>Não.</strong> Fotos e projetos não entram na limpeza.</dd></div>
+      <div class="b sair"><dt>Como desinstalo?</dt><dd>Pelos Ajustes do app. Se você só jogar na Lixeira, a checagem do disco continua ligada.</dd><dd class="ajuste" aria-hidden="true"><b>Sobre</b><div><span class="icone"><svg><use href="#icone"/></svg></span><span class="nome">DiskGrid</span><em class="neutro">Desinstalar…</em></div></dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="b rodape">
+  <a href="https://github.com/luizfelipermoraes/diskgrid/releases">Versões</a>
+  <p>Feito a partir do <a href="https://github.com/Willclaf/disco-livre">Disco Livre original</a>, de Willian Carlos Lameu. Licença MIT.</p>
+  <a href="https://github.com/luizfelipermoraes/diskgrid">Código no GitHub</a>
+</footer>
+</body>
+</html>
