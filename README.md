@@ -23,65 +23,28 @@ Em uma tarde voltaram **mais de 35 GB** sem apagar nada importante. Esta ferrame
 
 ## Instalar
 
-### Jeito mais fácil: baixar o instalador (.dmg)
-
-1. Baixe **[DiscoLivre.dmg](https://github.com/Willclaf/disco-livre/releases/latest/download/DiscoLivre.dmg)**
-2. Abra o arquivo e **arraste o Disco Livre pra pasta Aplicativos**
-3. Abra o Disco Livre. Na primeira vez, o Mac pode dizer que não verificou o desenvolvedor: vá em **Ajustes do Sistema → Privacidade e Segurança → Abrir Mesmo Assim** (no macOS 13/14: botão direito no app → Abrir)
-4. Pronto: ele se instala sozinho, aparece na barra de menus e já mostra quanto espaço escondido encontrou
-
-### Jeito fácil: pela sua IA
-
-Abra o Claude Code, o Codex ou o Cursor e cole:
-
-> Instale o disco-livre pra mim: https://github.com/Willclaf/disco-livre — siga o AGENTS.md do repositório.
-
-A IA baixa o projeto, pergunta a sua meta de espaço, instala tudo e confere se funcionou. Você só aprova o que ela pedir.
-
-### Jeito manual: uma linha no Terminal
-
 ```bash
-zsh -c "$(curl -fsSL https://raw.githubusercontent.com/Willclaf/disco-livre/main/instalar.sh)"
+git clone https://github.com/luizfelipermoraes/disco-livre.git && cd disco-livre
+./install.sh
 ```
 
-Não precisa de git nem de nenhuma ferramenta da Apple: o app vem pronto (e é conferido por SHA-256 antes de instalar). O instalador pergunta a sua meta de espaço livre e, no fim, **o Disco Livre abre a análise geral do seu Mac**.
+Compila o app no próprio Mac (uns 10 segundos). Precisa do macOS 13 ou mais novo e das Ferramentas de Linha de Comando da Apple (`xcode-select --install`).
 
-Pra instalar sem perguntas: `… instalar.sh)" -- --sim --meta 30 --vigia sim --auto-limpeza nao`
+Sem perguntas: `./install.sh --sim --meta 30 --vigia sim --auto-limpeza nao`
 
-Requisitos: macOS 13 (Ventura) ou mais novo, Intel ou Apple Silicon.
-
----
-
-## A primeira análise: o espaço que estava escondido
-
-Logo depois de instalar, o Disco Livre vasculha o Mac e mostra **quanto dá pra liberar**:
-
-- **Seguro** (já vem marcado): caches de navegador, de apps (Claude, Codex, Cursor, Slack, Figma…), de programação (npm, pip, uv…), do Lightroom, relatórios de crash, logs velhos, atualizações já baixadas
-- **Revise** (só sai se você marcar, e vai pra Lixeira): instaladores .dmg/.pkg esquecidos em Downloads, conversas antigas do Codex, modelos de IA baixados, navegadores do Playwright
-- O que está **em uso** aparece com cadeado: "feche o Chrome pra limpar". Fechou? É só clicar em **conferir de novo**.
-
-Você escolhe, clica em **Liberar** e vê: **🎉 Você liberou X GB que estavam escondidos.** O que foi pra Lixeira aparece separado, com um botão pra esvaziar.
-
-Dá pra rodar de novo quando quiser: no app (**Ver mais → Fazer análise geral**) ou no Terminal (`disco-livre geral`).
+Na primeira vez, o app pede **Acesso Total ao Disco**: clique em **Dar acesso** e ligue o Disco Livre na lista. Sem isso o macOS esconde o tamanho das pastas dos outros apps. Como o app não tem assinatura paga da Apple, a permissão precisa ser dada de novo a cada versão instalada.
 
 ---
 
 ## O app da barra de menus
 
-Um ícone pequeno de disco mostra quantos GB você tem livres. **Passou o mouse, abre o resumo. Tirou, fecha.** Se clicar, ele fica aberto até você clicar fora.
+O painel é um **mapa do disco**: cada bloco tem o tamanho do que ocupa.
 
-O resumo mostra só quatro coisas:
-
-| | |
-|---|---|
-| 🟢 **Espaço livre** | anel colorido (verde, laranja ou vermelho) com um tique marcando a sua meta |
-| 🚩 **Meta** | − / + pra ajustar quantos GB livres você quer manter |
-| 👁 **Vigia** | liga e desliga a vigilância automática |
-| ✨ **Pra limpar** | quanto lixo seguro existe, com o botão **Limpar** |
-
-O **Ver mais** abre os detalhes: alertas (app crashando, tarefa que reabre app sozinha, com botão **Pausar**), o que exatamente dá pra limpar, as maiores pastas (inclusive as ocultas) e os ajustes.
-
-Quando o espaço livre fica abaixo da meta, o ícone fica vermelho.
+- **Clique num bloco** pra ver o que há dentro.
+- **Limpar…** abre a lista do que pode sair. O que está em amarelo vai ser limpo; clique pra marcar ou desmarcar. Só o segundo **Limpar** apaga.
+- **Aberto** quer dizer que o app está em uso: feche pra poder limpar.
+- **Abaixo da meta**, o número do topo fica vermelho e o ícone da barra ganha um "!".
+- **⟳** mede tudo de novo. Sozinho, o mapa se renova quando tem mais de 6 horas.
 
 ---
 
@@ -94,7 +57,7 @@ disco-livre analisar            # raio-x completo
 disco-livre limpar              # mostra o lixo seguro (só simula)
 disco-livre limpar --executar   # apaga o lixo seguro (pede confirmação)
 disco-livre esvaziar-lixeira    # esvazia a Lixeira (pede confirmação)
-disco-livre atualizar           # instala a versão mais nova (mantém suas configurações)
+disco-livre atualizar           # mostra como atualizar
 disco-livre mover <pasta> <HD>  # manda uma pasta pro HD externo e deixa um atalho
 ```
 
@@ -177,7 +140,7 @@ A IA roda o raio-x, investiga as pastas estranhas, explica o que é cada coisa e
 
 <a id="apoie"></a>
 
-O Disco Livre é **grátis e vai continuar grátis**. Se ele te ajudou, me paga um café: um Pix de qualquer valor me ajuda a manter e melhorar o projeto. 💚
+Texto do autor do projeto original, Willian Lameu: o Disco Livre é **grátis e vai continuar grátis**. Se ele te ajudou, me paga um café: um Pix de qualquer valor me ajuda a manter e melhorar o projeto. 💚
 
 <img src="assets/pix-qr.png" alt="QR Code Pix" width="200">
 
@@ -187,7 +150,7 @@ O Disco Livre é **grátis e vai continuar grátis**. Se ele te ajudou, me paga 
 ```
 Chave Pix: `c6a0d335-775a-4a2e-bb7a-2dfbf3f2cb67` · Willian Claf
 
-Também dá pra apoiar pelo app (☕ no rodapé) ou no Terminal: `disco-livre apoiar`.
+Também dá pra apoiar pelo Terminal: `disco-livre apoiar`.
 
 ---
 
@@ -196,13 +159,13 @@ Também dá pra apoiar pelo app (☕ no rodapé) ou no Terminal: `disco-livre ap
 O Disco Livre deixa uma "vigilância" rodando em segundo plano (ela confere seu espaço de tempos em tempos). Por isso, **só arrastar o app pra Lixeira não basta**: a vigilância continua e o macOS pode seguir pedindo permissões. Escolha um jeito:
 
 **1. Pelo app (mais fácil)**
-Clique no ícone da barra de cima › **Ajustes** › **Desinstalar o Disco Livre…**
+**Ajustes** › **Sobre** › **Desinstalar…**
 
 **2. Pelo Terminal (funciona mesmo se você já apagou o app)**
-Abra o app **Terminal**, cole esta linha e aperte Enter:
+Na pasta do projeto:
 
 ```bash
-zsh -c "$(curl -fsSL https://raw.githubusercontent.com/Willclaf/disco-livre/main/uninstall.sh)"
+./uninstall.sh
 ```
 
 Ela remove o app, a vigilância, o comando `disco-livre`, as configurações e as permissões que o macOS tinha guardado. Não desfaz nada que ele já limpou.
@@ -214,8 +177,12 @@ A partir da versão 1.4.1 ela percebe sozinha que o app sumiu e se remove na pr�
 
 ## Atualizar
 
-O app avisa quando sai versão nova (botão **⬆️** no rodapé) e a vigilância manda uma notificação. É só clicar, ou rodar `disco-livre atualizar`. Suas configurações ficam como estão.
+```bash
+git pull && ./install.sh
+```
 
-Quem tem a versão 1.0 ou 1.1 precisa rodar o comando de instalação de novo uma vez. Daí pra frente, a atualização é com um clique.
+Suas configurações ficam como estão. Esta versão não baixa atualizações sozinha, porque a do projeto original trocaria o app por outro.
 
-Licença MIT. Feito com raiva de "Dados do Sistema: 63 GB". 😤
+---
+
+Baseado no [Disco Livre](https://github.com/Willclaf/disco-livre) de Willian Carlos Lameu. Licença MIT. Feito com raiva de "Dados do Sistema: 63 GB". 😤

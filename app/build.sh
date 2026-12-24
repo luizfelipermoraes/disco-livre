@@ -9,13 +9,16 @@ TMP="build/tmp"
 rm -rf build
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$TMP/AppIcon.iconset"
 
+pids=()
 for arch in arm64 x86_64; do
   swiftc -O -swift-version 5 -parse-as-library -target $arch-apple-macos13.0 \
-    DiscoLivre.swift -o "$TMP/DiscoLivre-$arch"
+    Marca.swift Mapa.swift Movimento.swift Motor.swift Telas.swift DiscoLivre.swift -o "$TMP/DiscoLivre-$arch" &
+  pids+=($!)
 done
+for p in $pids; do wait $p; done
 lipo -create "$TMP"/DiscoLivre-* -output "$APP/Contents/MacOS/DiscoLivre"
 
-swiftc -O -swift-version 5 icone.swift -o "$TMP/icone"
+swiftc -swift-version 5 -parse-as-library Marca.swift icone.swift -o "$TMP/icone"
 "$TMP/icone" "$TMP/AppIcon.iconset"
 iconutil -c icns "$TMP/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
 
@@ -31,6 +34,8 @@ cat > "$APP/Contents/Info.plist" <<EOF
   <key>CFBundleIdentifier</key><string>com.disco-livre.app</string>
   <key>CFBundleName</key><string>Disco Livre</string>
   <key>CFBundleDisplayName</key><string>Disco Livre</string>
+  <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
+  <key>CFBundleLocalizations</key><array><string>pt-BR</string></array>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSAO</string>

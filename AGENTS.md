@@ -5,9 +5,9 @@ Você é um assistente de IA (Claude Code, Codex, Cursor etc.) e a pessoa pediu 
 ## O que é
 
 - `bin/disco-livre`: ferramenta de terminal (zsh puro, sem dependências) que analisa o disco, limpa lixo seguro e vigia o espaço livre.
-- `app/`: app da barra de menus "Disco Livre" (SwiftUI). O instalador baixa o app pronto da release (conferido por SHA-256); se não der, compila com `swiftc`.
+- `app/`: app da barra de menus "Disco Livre" (SwiftUI). O instalador compila com `swiftc`.
 - `skill/disco-livre/SKILL.md`: skill pro Claude Code / Codex usar a ferramenta.
-- `instalar.sh` (instalação em uma linha, sem git), `install.sh` / `uninstall.sh`: instalação e remoção.
+- `instalar.sh` (clona e instala), `install.sh` / `uninstall.sh`: instalação e remoção.
 
 Só funciona em **macOS 13 ou mais novo** (Intel ou Apple Silicon).
 
@@ -22,17 +22,17 @@ O objetivo é que a pessoa termine **impressionada**: instalou e já viu quantos
    - Se quer a vigilância automática (padrão **sim**)
    - Se quer que ele limpe o lixo seguro sozinho quando passar da meta (padrão **não**)
 
-3. **Instale sem perguntas interativas.** Não precisa de git nem das ferramentas da Apple: o app vem pronto e é conferido por SHA-256.
+3. **Instale sem perguntas interativas.** Precisa das Ferramentas de Linha de Comando da Apple (`xcode-select --install`).
    ```bash
-   zsh -c "$(curl -fsSL https://raw.githubusercontent.com/Willclaf/disco-livre/main/instalar.sh)" -- --sim --meta 30 --vigia sim --auto-limpeza nao
+   ./install.sh --sim --meta 30 --vigia sim --auto-limpeza nao
    ```
-   (troque os valores pelo que a pessoa escolheu. Se o repositório já estiver clonado, dá no mesmo: `./install.sh --sim --meta 30 ...`)
+   (troque os valores pelo que a pessoa escolheu.)
 
    O instalador:
    - copia a ferramenta pra `~/.local/bin/disco-livre` e libera o comando no `~/.zshrc`
    - copia a skill pra `~/.claude/skills/` e `~/.codex/skills/` (se essas pastas existirem)
    - salva a configuração e liga a vigilância (LaunchAgent `com.disco-livre.vigia`, a cada 3 h)
-   - instala `/Applications/Disco Livre.app` (baixa pronto; se não der, compila; se nada der, segue só com o terminal)
+   - instala `/Applications/Disco Livre.app` (compilado aqui; se não der, segue só com o terminal)
    - com `--sim`, **não abre o app**: é você que conduz a análise geral
 
 4. **Análise geral (a primeira impressão — obrigatória):**
@@ -54,7 +54,7 @@ O objetivo é que a pessoa termine **impressionada**: instalou e já viu quantos
    - Se `lixeira_kb > 0`: explique que esses arquivos foram pra **Lixeira** (dá pra recuperar) e ainda ocupam espaço. Pergunte se pode esvaziar. Só com o "sim": `~/.local/bin/disco-livre esvaziar-lixeira --sim` (o macOS pode pedir permissão pra controlar o Finder: é pra esvaziar a Lixeira).
    - Se a pessoa não quiser limpar nada agora: `~/.local/bin/disco-livre geral --pular` (o app não pergunta de novo).
 
-5. **Abra o app:** `open -a "Disco Livre"`. Diga que o ícone de disco com os GB livres está na **barra de menus** (lá em cima, à direita) e que passar o mouse mostra o resumo.
+5. **Abra o app:** `open -a "Disco Livre"`. Diga que o ícone de disco com os GB livres está na **barra de menus** (lá em cima, à direita) e que um clique abre o mapa do disco. Na primeira vez ele pede Acesso Total ao Disco: clique em **Dar acesso**.
 
 6. **Confira se deu certo:**
    ```bash
@@ -69,6 +69,7 @@ O objetivo é que a pessoa termine **impressionada**: instalou e já viu quantos
 | Esvaziar a Lixeira | "… quer controlar o Finder" | "É só pra esvaziar a Lixeira, pode permitir" |
 | Análise geral | Talvez "… quer acessar a pasta Downloads" | "É pra achar instaladores velhos (.dmg) esquecidos" |
 | Primeira notificação | "Editor de Scripts quer enviar notificações" | "É o aviso de pouco espaço, pode permitir" |
+| Depois de instalar outra versão | "Sem acesso ao disco", mesmo com o app ligado nos Ajustes | "A permissão vale só pra versão anterior. Clique em **Dar acesso**, ligue o Disco Livre na lista e aceite **Encerrar e Reabrir**" |
 | Abrir o app | Nada (é compilado no próprio Mac, não vem da internet) | — |
 | Medir pastas | Talvez "Disco Livre quer acessar dados de outros apps" | "É só pra medir o tamanho das pastas, não lê o conteúdo" |
 
@@ -92,7 +93,9 @@ Remove ferramenta, app, skill, configuração e vigilância. Não desfaz nada qu
 ## Desenvolver
 
 - Ferramenta: `zsh -n bin/disco-livre` checa a sintaxe. `DISCO_LIVRE_DIR=/tmp/x bin/disco-livre ...` usa uma pasta de configuração separada pra testes.
-- O app lê os dados com `disco-livre dados resumo` e `disco-livre dados pastas` (JSON).
-- App: `app/build.sh` gera `app/build/Disco Livre.app` (universal, assinado ad-hoc). `open "app/build/Disco Livre.app" --args --mostrar` abre já com o resumo aberto; `--boas-vindas` abre a análise geral.
+- O app lê os dados em JSON: `dados leve` (topo e ajustes, na hora), `dados mapa [--cache]` (blocos; mostra o andamento em linhas `p feitos total`), `dados pasta <caminho>` (dentro de um bloco) e `dados geral` (o que dá pra limpar).
+- Arquivos do app: `Motor.swift` (dados e estado), `Mapa.swift` (disposição dos blocos), `Telas.swift` (visual, conforme o Figma), `Movimento.swift` (molas e transições; tudo vira esmaecer com "Reduzir movimento"), `DiscoLivre.swift` (barra de menus e painel), `Marca.swift` + `icone.swift` (ícone).
+- `app/testes/fotos.sh <pasta>` fotografa todas as telas em claro e escuro. `app/testes/fluxo.sh <pasta>` usa o app de verdade, em simulação e com uma pasta pessoal falsa. Com `DISCO_LIVRE_QUADROS=1 DISCO_LIVRE_RITMO=8` ele fotografa as transições em câmera lenta (`DISCO_LIVRE_SEM_MOVIMENTO=1` simula o "Reduzir movimento").
+- App: `app/build.sh` gera `app/build/Disco Livre.app` (universal, assinado ad-hoc).
 - **Testes sem apagar nada:** `DISCO_LIVRE_SIMULAR=1` faz a ferramenta executar tudo, menos apagar (registra em `$DISCO_LIVRE_DIR/simulado.log`). Use sempre isso ao testar limpeza numa máquina real.
-- **Nova versão:** suba `VERSAO` em `bin/disco-livre`, rode `app/build.sh`, gere o zip (`ditto -c -k --keepParent "app/build/Disco Livre.app" app/build/DiscoLivre.zip`), grave o SHA-256 em `app/DiscoLivre.zip.sha256` e publique o zip na release `v<VERSAO>`.
+- **Nova versão:** suba `VERSAO` em `bin/disco-livre` e rode `./install.sh`. Não há release nem atualização automática.
