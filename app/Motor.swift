@@ -1,4 +1,4 @@
-// A ponte entre o app e a ferramenta `disco-livre` (zsh): roda comandos, lê o JSON e guarda o estado das telas.
+// A ponte entre o app e a ferramenta `diskgrid` (zsh): roda comandos, lê o JSON e guarda o estado das telas.
 import AppKit
 import ServiceManagement
 import SwiftUI
@@ -7,10 +7,10 @@ import SwiftUI
 
 enum CLI {
     static let casa = ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory()
-    static let instalada = casa + "/.local/bin/disco-livre"
-    static let log = casa + "/Library/Logs/disco-livre.log"
+    static let instalada = casa + "/.local/bin/diskgrid"
+    static let log = casa + "/Library/Logs/diskgrid.log"
     /// Só pra testes: usa outra cópia da ferramenta e não instala nada.
-    static let deTeste = ProcessInfo.processInfo.environment["DISCO_LIVRE_CLI"]
+    static let deTeste = ProcessInfo.processInfo.environment["DISKGRID_CLI"]
     static var caminho: String { deTeste ?? instalada }
 
     /// Um comando em andamento. `linha` recebe cada linha assim que sai; `parar` pede pra encerrar com segurança.
@@ -18,11 +18,11 @@ enum CLI {
         private let p = Process()
         func parar() { if p.isRunning { p.terminate() } }
 
-        func rodar(_ args: [String], linha: (@Sendable (String) -> Void)? = nil) async -> String {
+        func rodar(_ args: [String], com ferramenta: String = CLI.caminho, linha: (@Sendable (String) -> Void)? = nil) async -> String {
             await withCheckedContinuation { cont in
                 DispatchQueue.global(qos: .userInitiated).async { [p] in
                     p.executableURL = URL(fileURLWithPath: "/bin/zsh")
-                    p.arguments = [CLI.caminho] + args
+                    p.arguments = [ferramenta] + args
                     let saida = Pipe()
                     p.standardOutput = saida
                     p.standardError = FileHandle.nullDevice
@@ -77,9 +77,32 @@ enum Instalador {
     /// também liga a vigilância com a meta padrão (30 GB). Retorna true se instalou agora.
     @discardableResult
     static func garantir() async -> Bool {
+        guard let embutida = Bundle.main.path(forResource: "diskgrid", ofType: nil) else { return false }
+        // quem vem do Disco Livre 2.x (o nome antigo) continua com a meta e os avisos que escolheu
+        let vigiava = await CLI.Comando().rodar(["migrar"], com: embutida).contains("vigia")
+        let instalou = await instalar(embutida)
+        if vigiava { await CLI.rodar(["ativar"]) }
+        return instalou
+    }
+
+    /// A 2.2 se atualiza para dentro de "Disco Livre.app". Troca o nome da pasta e reabre o app por ela.
+    @MainActor
+    static func trocarNome() -> Bool {
+        let fm = FileManager.default, atual = Bundle.main.bundleURL
+        let nova = atual.deletingLastPathComponent().appendingPathComponent("DiskGrid.app")
+        guard atual.lastPathComponent == "Disco Livre.app", !fm.fileExists(atPath: nova.path),
+              (try? fm.moveItem(at: atual, to: nova)) != nil else { return false }
+        guard ProcessInfo.processInfo.environment["DISKGRID_NAO_ABRIR"] == nil else { exit(0) }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        p.arguments = ["-c", "while kill -0 $1 2>/dev/null; do sleep 0.1; done; open \"$2\"", "diskgrid", String(getpid()), nova.path]
+        guard (try? p.run()) != nil else { return false }
+        exit(0)
+    }
+
+    private static func instalar(_ embutida: String) async -> Bool {
         let fm = FileManager.default
-        guard let embutida = Bundle.main.path(forResource: "disco-livre", ofType: nil) else { return false }
-        let primeiraVez = !fm.fileExists(atPath: casa + "/.config/disco-livre/config")
+        let primeiraVez = !fm.fileExists(atPath: casa + "/.config/diskgrid/config")
         let atual = versao(CLI.instalada)
         if atual != nil && atual == versao(embutida) && !primeiraVez { return false }
 
@@ -88,13 +111,13 @@ enum Instalador {
         guard (try? fm.copyItem(atPath: embutida, toPath: CLI.instalada)) != nil else { return false }
         try? fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: CLI.instalada)
         // marca que veio pelo app: se o app sumir, o vigia se desinstala sozinho
-        try? fm.createDirectory(atPath: casa + "/.config/disco-livre", withIntermediateDirectories: true)
-        try? "1".write(toFile: casa + "/.config/disco-livre/via-app", atomically: true, encoding: .utf8)
+        try? fm.createDirectory(atPath: casa + "/.config/diskgrid", withIntermediateDirectories: true)
+        try? "1".write(toFile: casa + "/.config/diskgrid/via-app", atomically: true, encoding: .utf8)
 
         // skill pro Claude Code / Codex, se a pessoa usar
-        if let skill = Bundle.main.path(forResource: "skill-disco-livre", ofType: nil) {
+        if let skill = Bundle.main.path(forResource: "skill-diskgrid", ofType: nil) {
             for pasta in [".claude", ".codex"] where fm.fileExists(atPath: casa + "/" + pasta) {
-                let destino = casa + "/" + pasta + "/skills/disco-livre"
+                let destino = casa + "/" + pasta + "/skills/diskgrid"
                 if (try? fm.destinationOfSymbolicLink(atPath: destino)) != nil { continue }   // atalho da pessoa: não troca
                 try? fm.createDirectory(atPath: casa + "/" + pasta + "/skills", withIntermediateDirectories: true)
                 try? fm.removeItem(atPath: destino)
@@ -102,11 +125,11 @@ enum Instalador {
             }
         }
 
-        // comando disco-livre no Terminal
+        // comando diskgrid no Terminal
         let zshrc = casa + "/.zshrc"
         let atualZsh = [zshrc, casa + "/.zprofile"].compactMap { try? String(contentsOfFile: $0, encoding: .utf8) }.joined()
         if !atualZsh.contains(".local/bin") {
-            let linha = "\n# disco-livre\nexport PATH=\"$HOME/.local/bin:$PATH\"\n"
+            let linha = "\n# diskgrid\nexport PATH=\"$HOME/.local/bin:$PATH\"\n"
             if let h = FileHandle(forWritingAtPath: zshrc) { h.seekToEndOfFile(); h.write(Data(linha.utf8)); h.closeFile() }
             else { try? linha.write(toFile: zshrc, atomically: true, encoding: .utf8) }
         }
@@ -234,7 +257,7 @@ final class Estado: ObservableObject {
     /// O macOS só deixa ler estes lugares com Acesso Total ao Disco. Tentar também põe o app na lista dos Ajustes.
     /// Nem todos existem em toda versão do macOS (o do usuário sumiu no 27): o que não existe não conta como recusa.
     static func temAcesso() -> Bool {
-        if CLI.deTeste != nil { return ProcessInfo.processInfo.environment["DISCO_LIVRE_SEM_ACESSO"] == nil }
+        if CLI.deTeste != nil { return ProcessInfo.processInfo.environment["DISKGRID_SEM_ACESSO"] == nil }
         var recusado = false
         for cam in ["/Library/Application Support/com.apple.TCC/TCC.db",
                     CLI.casa + "/Library/Application Support/com.apple.TCC/TCC.db",
@@ -473,7 +496,7 @@ final class Estado: ObservableObject {
         guard UserDefaults.standard.string(forKey: "acessoRefeito") != marca else { return }
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
-        p.arguments = ["reset", "SystemPolicyAllFiles", "com.disco-livre.app"]
+        p.arguments = ["reset", "SystemPolicyAllFiles", "io.github.luizfelipermoraes.diskgrid"]
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
         guard (try? p.run()) != nil else { return }
@@ -529,7 +552,7 @@ final class Estado: ObservableObject {
     func sobre() {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         let a = NSAlert()
-        a.messageText = "Disco Livre \(v)"
+        a.messageText = "DiskGrid \(v)"
         a.informativeText = "Baseado no Disco Livre de Willian Carlos Lameu. Licença MIT."
         a.addButton(withTitle: "OK")
         a.addButton(withTitle: "Projeto original")
@@ -544,13 +567,13 @@ final class Estado: ObservableObject {
 
     private func desinstalar() {
         let a = NSAlert()
-        a.messageText = "Desinstalar o Disco Livre?"
+        a.messageText = "Desinstalar o DiskGrid?"
         a.informativeText = "Remove o app, os avisos e as configurações."
         a.addButton(withTitle: "Desinstalar").hasDestructiveAction = true
         a.addButton(withTitle: "Cancelar")
         guard a.runModal() == .alertFirstButtonReturn else { return }
         Task {
-            setenv("DISCO_LIVRE_DE_APP", "1", 1)
+            setenv("DISKGRID_DE_APP", "1", 1)
             await CLI.rodar(["desinstalar"])
             NSApp.terminate(nil)
         }

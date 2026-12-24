@@ -5,5 +5,5 @@ set -e
 dest=${1:?diga a pasta de destino}; mkdir -p "$dest"; dest=${dest:A}
 cd "${0:A:h}/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-swiftc -swift-version 5 -parse-as-library -D FOTOS Marca.swift Mapa.swift Movimento.swift Motor.swift Telas.swift DiscoLivre.swift testes/Fotos.swift -o "$tmp/fotos"
+swiftc -swift-version 5 -parse-as-library -D FOTOS Marca.swift Mapa.swift Movimento.swift Motor.swift Telas.swift DiskGrid.swift testes/Fotos.swift -o "$tmp/fotos"
 "$tmp/fotos" "$dest" $2

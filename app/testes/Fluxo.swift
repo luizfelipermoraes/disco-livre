@@ -37,7 +37,7 @@ enum Fluxo {
         try? p.run(); p.waitUntilExit()
     }
 
-    // ── câmera lenta: DISCO_LIVRE_QUADROS=1 DISCO_LIVRE_RITMO=8 ──
+    // ── câmera lenta: DISKGRID_QUADROS=1 DISKGRID_RITMO=8 ──
 
     /// Fotografa uma transição em `n` quadros.
     static func filmar(_ nome: String, _ n: Int = 7, _ acao: () async -> Void) async {
@@ -58,7 +58,7 @@ enum Fluxo {
         _ = await ate(50) { e.medindo ?? 0 > 0.5 }
         await filmar("a-mapa-surge", 8) { _ = await ate(50) { e.medidas != nil && e.medindo == nil } }
         _ = await ate(50) { e.grupos != nil }
-        if ProcessInfo.processInfo.environment["DISCO_LIVRE_QUADROS"] == "aperto" {
+        if ProcessInfo.processInfo.environment["DISKGRID_QUADROS"] == "aperto" {
             for (n, x, y) in [("bloco", 40, 100), ("limpar", 290, 324), ("ajustes", 33, 324)] as [(String, CGFloat, CGFloat)] {
                 tocar(x, y, soltar: false); try? await Task.sleep(nanoseconds: 600_000_000); foto("aperto-\(n)")
                 // solta fora: não conta como clique
@@ -158,7 +158,7 @@ enum Fluxo {
     static func main() {
         NSApplication.shared.setActivationPolicy(.accessory)
         NSApplication.shared.delegate = app
-        Task { if ProcessInfo.processInfo.environment["DISCO_LIVRE_QUADROS"] != nil { await quadros() } else { await roteiro() } }
+        Task { if ProcessInfo.processInfo.environment["DISKGRID_QUADROS"] != nil { await quadros() } else { await roteiro() } }
         NSApplication.shared.run()
     }
 }

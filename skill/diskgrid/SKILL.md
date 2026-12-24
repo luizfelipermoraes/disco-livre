@@ -1,16 +1,16 @@
 ---
-name: disco-livre
-description: Analisa e libera espaço no Mac com segurança usando a ferramenta disco-livre. Use quando a pessoa falar de disco cheio, "sem espaço", armazenamento do Mac, pasta que ocupa muito sem motivo, "Dados do Sistema" enorme, pasta que aparece vazia mas pesa GB, app que reabre sozinho, ou quando pedir pra configurar a meta de espaço livre ou a vigilância automática.
+name: diskgrid
+description: Analisa e libera espaço no Mac com segurança usando a ferramenta diskgrid. Use quando a pessoa falar de disco cheio, "sem espaço", armazenamento do Mac, pasta que ocupa muito sem motivo, "Dados do Sistema" enorme, pasta que aparece vazia mas pesa GB, app que reabre sozinho, ou quando pedir pra configurar a meta de espaço livre ou a vigilância automática.
 ---
 
-# disco-livre — liberar espaço no Mac sem quebrar nada
+# diskgrid — liberar espaço no Mac sem quebrar nada
 
 Você está ajudando alguém que provavelmente **não é técnico** e está estressado com o Mac sem espaço. Fale simples, em português, e explique o *porquê* de cada coisa. Nunca apague nada que seja da pessoa sem um "sim" explícito pra aquele item.
 
 ## 1. Garanta que a ferramenta existe
 
 ```bash
-command -v disco-livre || ls ~/.local/bin/disco-livre
+command -v diskgrid || ls ~/.local/bin/diskgrid
 ```
 
 Se não existir, peça pra pessoa instalar (README do projeto: `git clone … && ./install.sh`). Não reescreva a ferramenta na hora.
@@ -20,21 +20,21 @@ Se não existir, peça pra pessoa instalar (README do projeto: `git clone … &&
 É o jeito mais rápido de liberar espaço com segurança:
 
 ```bash
-disco-livre dados geral        # JSON: itens com id, nivel (seguro/revisar), kb, quem (app em uso), desc, nota
+diskgrid dados geral        # JSON: itens com id, nivel (seguro/revisar), kb, quem (app em uso), desc, nota
 ```
 
 Mostre o total encontrado e uma tabela (Seguro / Revise). Peça pra fechar os apps dos itens com `quem`. Pergunte o que limpar e só então:
 
 ```bash
-disco-livre limpar-itens <id> <id> --json
+diskgrid limpar-itens <id> <id> --json
 ```
 
-Comemore com o `liberado_kb` real. Se `lixeira_kb > 0`, explique que foi pra Lixeira e pergunte se pode esvaziar (`disco-livre esvaziar-lixeira --sim`).
+Comemore com o `liberado_kb` real. Se `lixeira_kb > 0`, explique que foi pra Lixeira e pergunte se pode esvaziar (`diskgrid esvaziar-lixeira --sim`).
 
 ## 2b. Raio-x completo (pra ir além)
 
 ```bash
-disco-livre analisar
+diskgrid analisar
 ```
 
 Leva ~20–60 s. A saída tem 6 blocos:
@@ -63,33 +63,33 @@ Apresente em uma tabela curta: o quê, tamanho, o que é, o que fazer. Depois of
 
 | Situação | Ação |
 |---|---|
-| Lixo seguro | `disco-livre limpar --executar --sim` |
-| Pasta da pessoa que ela quer manter (vídeos, fotos, projetos, stills do DaVinci) | `disco-livre mover <pasta> "/Volumes/<HD>/<destino>"` — copia, confere arquivo por arquivo, apaga o original e deixa um atalho |
+| Lixo seguro | `diskgrid limpar --executar --sim` |
+| Pasta da pessoa que ela quer manter (vídeos, fotos, projetos, stills do DaVinci) | `diskgrid mover <pasta> "/Volumes/<HD>/<destino>"` — copia, confere arquivo por arquivo, apaga o original e deixa um atalho |
 | Coisa da pessoa que ela não quer mais | ela mesma arrasta pra Lixeira, ou você move pra `~/.Trash` — nunca `rm -rf` em arquivo pessoal |
-| Tarefa em segundo plano que ela não usa | `disco-livre pausar-tarefa <label>` (reversível com `religar-tarefa`) — não apague o .plist |
+| Tarefa em segundo plano que ela não usa | `diskgrid pausar-tarefa <label>` (reversível com `religar-tarefa`) — não apague o .plist |
 | Cache que precisa do app fechado (Chrome, Lightroom) | peça pra fechar o app, depois limpe |
 | Lightroom / Camera Raw | Lightroom → Ajustes → Desempenho → mover cache pro HD externo e limitar tamanho |
 | Modelos de IA (LM Studio, Ollama) | apagar os não usados ou mudar a pasta de modelos pro HD externo pelo app |
 
-Antes de mover ou apagar algo que um app usa, confira se o app está aberto (`pgrep -fl <app>`). Se fechar e ele reabrir sozinho, procure a tarefa responsável em `disco-livre analisar` (bloco 4).
+Antes de mover ou apagar algo que um app usa, confira se o app está aberto (`pgrep -fl <app>`). Se fechar e ele reabrir sozinho, procure a tarefa responsável em `diskgrid analisar` (bloco 4).
 
 ## 5. Deixe vigiando
 
 Pergunte a meta (padrão 30 GB) e se quer limpeza automática:
 
 ```bash
-disco-livre config meta 30
-disco-livre config auto-limpeza nao   # ou sim
-disco-livre ativar
+diskgrid config meta 30
+diskgrid config auto-limpeza nao   # ou sim
+diskgrid ativar
 ```
 
 A vigilância roda a cada 3 h e manda notificação no Mac quando: fica abaixo da meta, o disco perde mais de 10 GB em 24 h, ou um app entra em loop de crash (os relatórios são apagados sozinhos).
 
 ## Casos reais (aprenda com eles)
 
-- **"Filmes" mostra 4 GB mas a pasta está vazia** → `~/Movies/.gallery` (oculta): stills da galeria do DaVinci Resolve em DPX. Solução: `disco-livre mover` pro HD externo com o Resolve fechado.
+- **"Filmes" mostra 4 GB mas a pasta está vazia** → `~/Movies/.gallery` (oculta): stills da galeria do DaVinci Resolve em DPX. Solução: `diskgrid mover` pro HD externo com o Resolve fechado.
 - **Codex/app Electron enchendo o disco** → `~/Library/Application Support/<App>/Crashpad/pending` com centenas de milhares de `.dmp` (16 GB em 3 dias). Lixo puro; a vigilância limpa e avisa.
-- **"Meu Chrome perdeu todos os perfis"** → uma automação instalou um LaunchAgent com `KeepAlive` que abria o Chrome com `--user-data-dir` próprio e `--remote-debugging-port`. O Chrome do Dock caía nesse perfil vazio e reabria ao fechar. Os perfis reais estavam intactos. Solução: `disco-livre pausar-tarefa <label>`, fechar o Chrome, abrir de novo.
+- **"Meu Chrome perdeu todos os perfis"** → uma automação instalou um LaunchAgent com `KeepAlive` que abria o Chrome com `--user-data-dir` próprio e `--remote-debugging-port`. O Chrome do Dock caía nesse perfil vazio e reabria ao fechar. Os perfis reais estavam intactos. Solução: `diskgrid pausar-tarefa <label>`, fechar o Chrome, abrir de novo.
 - **Pasta `Documentos/Codex/AAAA-MM-DD`** → pasta de trabalho que o Codex cria pra tarefas sem projeto. Pode conter perfis de navegador e saídas de automação.
 
 ## Nunca

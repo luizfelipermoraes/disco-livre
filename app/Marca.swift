@@ -73,7 +73,7 @@ enum Marca {
             return true
         }
         img.isTemplate = true
-        img.accessibilityDescription = abaixo ? "Disco Livre, abaixo da meta" : "Disco Livre"
+        img.accessibilityDescription = abaixo ? "DiskGrid, abaixo da meta" : "DiskGrid"
         return img
     }
 }

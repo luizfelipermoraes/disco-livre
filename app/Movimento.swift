@@ -6,8 +6,8 @@ import SwiftUI
 enum Mola {
     #if FOTOS
     /// Nos testes dá pra ver em câmera lenta e simular o "Reduzir movimento".
-    static let ritmo = Double(ProcessInfo.processInfo.environment["DISCO_LIVRE_RITMO"] ?? "") ?? 1
-    private static let semMovimento = ProcessInfo.processInfo.environment["DISCO_LIVRE_SEM_MOVIMENTO"] != nil
+    static let ritmo = Double(ProcessInfo.processInfo.environment["DISKGRID_RITMO"] ?? "") ?? 1
+    private static let semMovimento = ProcessInfo.processInfo.environment["DISKGRID_SEM_MOVIMENTO"] != nil
     #else
     static let ritmo = 1.0
     private static let semMovimento = false

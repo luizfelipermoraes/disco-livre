@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icone.png" alt="Ícone do Disco Livre" width="128">
+<img src="assets/icone.png" alt="Ícone do DiskGrid" width="128">
 
-# Disco Livre
+# DiskGrid
 
 **O mapa do seu disco, na barra de menus do Mac.**<br>
 Mostra o que ocupa espaço, limpa o que se recria sozinho e avisa antes de faltar.
@@ -27,7 +27,7 @@ Mostra o que ocupa espaço, limpa o que se recria sozinho e avisa antes de falta
 - **Mapa do disco.** Cada bloco tem o tamanho do que ocupa. Clique para ver o que há dentro.
 - **Limpeza com escolha.** Você vê cada item antes, e só o que está em amarelo sai.
 - **Meta de espaço livre.** Abaixo dela, o ícone da barra muda e você recebe um aviso.
-- **Terminal completo.** A análise e a limpeza também funcionam pelo comando `disco-livre`.
+- **Terminal completo.** A análise e a limpeza também funcionam pelo comando `diskgrid`.
 - **Skill para IA.** O Claude Code e o Codex aprendem a analisar o Mac e a pedir permissão antes de limpar.
 - **Tudo no seu Mac.** Sem conta e sem coleta de dados. O app só acessa a internet para ver, uma vez por dia, se há versão nova no GitHub, e para baixá-la quando você pede.
 
@@ -37,14 +37,14 @@ Precisa do macOS 13 ou mais novo, Intel ou Apple Silicon.
 
 ### Pelo .dmg
 
-1. Baixe o **[DiscoLivre.dmg](https://github.com/luizfelipermoraes/disco-livre/releases/latest/download/DiscoLivre.dmg)**.
-2. Abra o arquivo e arraste o **Disco Livre** para **Applications**.
+1. Baixe o **[DiskGrid.dmg](https://github.com/luizfelipermoraes/diskgrid/releases/latest/download/DiskGrid.dmg)**.
+2. Abra o arquivo e arraste o **DiskGrid** para **Applications**.
 3. Abra o app. Na primeira vez, o macOS avisa que não conseguiu verificar o desenvolvedor: vá em **Ajustes do Sistema › Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
 
 ### Pelo Terminal
 
 ```bash
-zsh -c "$(curl -fsSL https://raw.githubusercontent.com/luizfelipermoraes/disco-livre/main/instalar.sh)"
+zsh -c "$(curl -fsSL https://raw.githubusercontent.com/luizfelipermoraes/diskgrid/main/instalar.sh)"
 ```
 
 Baixa o mesmo app, confere o arquivo e o abre na barra de menus, sem o aviso do macOS.
@@ -54,16 +54,18 @@ Baixa o mesmo app, confere o arquivo e o abre na barra de menus, sem o aviso do 
 O macOS esconde o tamanho das pastas de outros apps até você liberar o **Acesso Total ao Disco**:
 
 1. No painel, clique em **Dar acesso**.
-2. Ligue o **Disco Livre** na lista.
+2. Ligue o **DiskGrid** na lista.
 3. Aceite **Encerrar e Reabrir**.
 
 O app não tem assinatura paga da Apple, então o macOS pede esse acesso de novo a cada versão instalada.
 
 ### Atualizar
 
-Quando sai uma versão nova, um ponto aparece na engrenagem do painel. Abra os **Ajustes** e clique em **Atualizar**. Pelo Terminal, use `disco-livre atualizar`.
+Quando sai uma versão nova, um ponto aparece na engrenagem do painel. Abra os **Ajustes** e clique em **Atualizar**. Pelo Terminal, use `diskgrid atualizar`.
 
 Suas configurações são mantidas. O acesso ao disco precisa ser dado de novo.
+
+Até a versão 2.2, este app se chamava Disco Livre. Quem já o tem atualiza do mesmo jeito: a meta, os avisos e o histórico continuam, e o app antigo vai para a Lixeira. Se ele abria com o Mac, ligue essa opção de novo nos **Ajustes**. O Disco Livre original, de Willian Carlos Lameu, não é alterado.
 
 ## Como funciona
 
@@ -86,7 +88,7 @@ A cada 3 horas, uma tarefa em segundo plano confere o disco e avisa quando:
 
 - o espaço livre fica abaixo da meta;
 - o disco perde mais de 10 GB em 24 horas;
-- um app gera relatórios de erro sem parar. Nesse caso, ela já apaga os relatórios (para desligar: `disco-livre config limpar-crash nao`).
+- um app gera relatórios de erro sem parar. Nesse caso, ela já apaga os relatórios (para desligar: `diskgrid config limpar-crash nao`).
 
 A limpeza automática vem **desligada**. Ligada, ela só apaga itens seguros quando o espaço fica abaixo da meta.
 
@@ -101,17 +103,17 @@ A limpeza automática vem **desligada**. Ligada, ela só apaga itens seguros qua
 - Itens de apps abertos são pulados.
 - Fotos, projetos e perfis de navegador não entram na lista.
 - A limpeza só mexe na sua pasta pessoal.
-- O que saiu fica anotado em `~/Library/Logs/disco-livre.log`, ou em **Ajustes › Histórico**.
+- O que saiu fica anotado em `~/Library/Logs/diskgrid.log`, ou em **Ajustes › Histórico**.
 
 ## Terminal
 
 ```bash
-disco-livre                       # espaço livre, meta e vigilância
-disco-livre geral                 # encontra o que dá para limpar e deixa você escolher
-disco-livre analisar              # raio-x completo do disco
-disco-livre limpar                # mostra o lixo seguro, sem apagar
-disco-livre limpar --executar     # apaga o lixo seguro, com confirmação
-disco-livre mover <pasta> <HD>    # leva uma pasta para o HD externo e deixa um atalho
+diskgrid                       # espaço livre, meta e vigilância
+diskgrid geral                 # encontra o que dá para limpar e deixa você escolher
+diskgrid analisar              # raio-x completo do disco
+diskgrid limpar                # mostra o lixo seguro, sem apagar
+diskgrid limpar --executar     # apaga o lixo seguro, com confirmação
+diskgrid mover <pasta> <HD>    # leva uma pasta para o HD externo e deixa um atalho
 ```
 
 O `mover` só apaga a pasta original depois de conferir o número de arquivos e o tamanho da cópia.
@@ -120,18 +122,18 @@ O `mover` só apaga a pasta original depois de conferir o número de arquivos e 
 <summary><b>Configuração e tarefas em segundo plano</b></summary>
 
 ```bash
-disco-livre config                       # ver tudo
-disco-livre config meta 30               # espaço livre mínimo, em GB
-disco-livre config auto-limpeza sim      # limpar sozinho abaixo da meta
-disco-livre config intervalo 3           # conferir a cada 3 horas
-disco-livre ativar                       # liga a vigilância
-disco-livre desativar                    # desliga a vigilância
+diskgrid config                       # ver tudo
+diskgrid config meta 30               # espaço livre mínimo, em GB
+diskgrid config auto-limpeza sim      # limpar sozinho abaixo da meta
+diskgrid config intervalo 3           # conferir a cada 3 horas
+diskgrid ativar                       # liga a vigilância
+diskgrid desativar                    # desliga a vigilância
 
-disco-livre pausar-tarefa <nome>         # para uma tarefa em segundo plano
-disco-livre religar-tarefa <nome>        # desfaz
+diskgrid pausar-tarefa <nome>         # para uma tarefa em segundo plano
+diskgrid religar-tarefa <nome>        # desfaz
 ```
 
-A lista completa está em `disco-livre ajuda`.
+A lista completa está em `diskgrid ajuda`.
 
 </details>
 
@@ -162,34 +164,35 @@ skill/    skill para o Claude Code e o Codex
 Para compilar e instalar a partir do código, com as Ferramentas de Linha de Comando da Apple (`xcode-select --install`):
 
 ```bash
-git clone https://github.com/luizfelipermoraes/disco-livre.git
-cd disco-livre
+git clone https://github.com/luizfelipermoraes/diskgrid.git
+cd diskgrid
 ./install.sh
 ```
 
 ```bash
-app/build.sh                      # gera app/build/Disco Livre.app
-app/dmg.sh                        # gera app/build/DiscoLivre.dmg
+app/build.sh                      # gera app/build/DiskGrid.app
+app/dmg.sh                        # gera app/build/DiskGrid.dmg
 app/testes/instalacao.sh          # testa instalar e atualizar pelo .dmg, em pastas falsas
 app/testes/fluxo.sh <pasta>       # usa o app de verdade, em simulação
 app/testes/fotos.sh <pasta>       # fotografa todas as telas, em claro e escuro
 app/testes/fotos.sh assets leiame # refaz as imagens deste README
 ```
 
-Para testar uma limpeza sem apagar nada, use `DISCO_LIVRE_SIMULAR=1`. Mais detalhes em [AGENTS.md](AGENTS.md).
+Para testar uma limpeza sem apagar nada, use `DISKGRID_SIMULAR=1`. Mais detalhes em [AGENTS.md](AGENTS.md).
 
 ## Sobre este fork
 
 Partimos da versão 1.4.1 do [projeto original](https://github.com/Willclaf/disco-livre), de Willian Carlos Lameu. São dele a ideia, a ferramenta de terminal e a skill que servem de base aqui.
 
-| | Original (1.4.1) | Este fork (2.x) |
+| | Original (1.4.1) | DiskGrid |
 |---|---|---|
 | **Painel** | Resumo com anel e lista de detalhes | Mapa do disco em blocos |
 | **Limpeza** | Lista de itens | Blocos por app, no mesmo mapa |
 | **Visual** | Verde, laranja e vermelho | Cinza, com amarelo só para o que vai ser limpo |
+| **Nome** | Disco Livre | DiskGrid, desde a versão 3.0 |
 | **Ícone** | Disco em anel | Novo, no app e na barra de menus |
 
-As versões seguem caminhos separados, e este fork não é mantido nem endossado pelo autor original. Se o Disco Livre te ajudou, [apoie o trabalho dele](https://github.com/Willclaf/disco-livre#apoie).
+As versões seguem caminhos separados, e este fork não é mantido nem endossado pelo autor original. Se o app te ajudou, [apoie o trabalho dele](https://github.com/Willclaf/disco-livre#apoie).
 
 ## Licença
 

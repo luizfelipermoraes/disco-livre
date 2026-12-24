@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Instala o disco-livre: ferramenta de terminal + app da barra de menus + skill pra IA + vigilância.
+# Instala o diskgrid: ferramenta de terminal + app da barra de menus + skill pra IA + vigilância.
 #
 #   ./install.sh                         pergunta a meta e as opções, e no fim abre a análise geral
 #   ./install.sh --sim                   instala com os padrões, sem perguntar (bom pra IA)
@@ -11,7 +11,7 @@ cd "${0:A:h}"
 B=$'\e[1m' D=$'\e[2m' G=$'\e[32m' Y=$'\e[33m' N=$'\e[0m'
 [[ -t 1 ]] || B= D= G= Y= N=
 BIN="$HOME/.local/bin"
-VERSAO=$(sed -n 's/^VERSAO="\(.*\)"/\1/p' bin/disco-livre)
+VERSAO=$(sed -n 's/^VERSAO="\(.*\)"/\1/p' bin/diskgrid)
 
 META= VIGIA= AUTO= SEM_APP= NAO_ABRIR= PERGUNTAR=1
 [[ -t 0 ]] || PERGUNTAR=0
@@ -32,44 +32,47 @@ done
 (( PERGUNTAR )) || NAO_ABRIR=${NAO_ABRIR:-1}
 
 print -r -- ""
-print -r -- "${B}💽 Instalando o Disco Livre $VERSAO${N}"
-[[ $(uname) == Darwin ]] || { print -r -- "O Disco Livre só funciona no macOS."; exit 1; }
+print -r -- "${B}💽 Instalando o DiskGrid $VERSAO${N}"
+[[ $(uname) == Darwin ]] || { print -r -- "O DiskGrid só funciona no macOS."; exit 1; }
 MAC=$(sw_vers -productVersion)
 (( ${MAC%%.*} >= 13 )) || { print -r -- "Precisa do macOS 13 (Ventura) ou mais novo. Este Mac está no $MAC."; exit 1; }
 
 # 1. Ferramenta de terminal
 mkdir -p "$BIN"
-cp bin/disco-livre "$BIN/disco-livre"
-chmod +x "$BIN/disco-livre"
-print -r -- "${G}✓${N} Ferramenta em ~/.local/bin/disco-livre"
+cp bin/diskgrid "$BIN/diskgrid"
+chmod +x "$BIN/diskgrid"
+print -r -- "${G}✓${N} Ferramenta em ~/.local/bin/diskgrid"
 
 if [[ ":$PATH:" != *":$BIN:"* ]] && ! cat "$HOME/.zshrc" "$HOME/.zprofile" 2>/dev/null | grep -q '.local/bin'; then
   print -r -- '' >> "$HOME/.zshrc"
-  print -r -- '# disco-livre' >> "$HOME/.zshrc"
+  print -r -- '# diskgrid' >> "$HOME/.zshrc"
   print -r -- 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.zshrc"
-  print -r -- "${G}✓${N} Comando disco-livre liberado no Terminal (vale nas janelas novas)"
+  print -r -- "${G}✓${N} Comando diskgrid liberado no Terminal (vale nas janelas novas)"
 fi
 
 # 2. Skill pro Claude Code / Codex
 for dir in "$HOME/.claude" "$HOME/.codex"; do
   if [[ -d $dir ]]; then
     mkdir -p "$dir/skills"
-    [[ -L "$dir/skills/disco-livre" ]] && continue   # atalho pra outra pasta: é da pessoa, não troca
-    rm -rf "$dir/skills/disco-livre"
-    cp -R skill/disco-livre "$dir/skills/disco-livre"
-    print -r -- "${G}✓${N} Skill em ${dir/#$HOME/~}/skills/disco-livre"
+    [[ -L "$dir/skills/diskgrid" ]] && continue   # atalho pra outra pasta: é da pessoa, não troca
+    rm -rf "$dir/skills/diskgrid"
+    cp -R skill/diskgrid "$dir/skills/diskgrid"
+    print -r -- "${G}✓${N} Skill em ${dir/#$HOME/~}/skills/diskgrid"
   fi
 done
 
+# Quem vem do Disco Livre 2.x (o nome antigo) mantém as escolhas
+VIGIAVA=$("$BIN/diskgrid" migrar)
+
 # 3. Configuração (numa atualização, mantém o que a pessoa já tinha escolhido)
-CONF_ATUAL="$HOME/.config/disco-livre/config"
+CONF_ATUAL="$HOME/.config/diskgrid/config"
 ATUALIZANDO=
 if [[ -f $CONF_ATUAL ]]; then
   ATUALIZANDO=1
   [[ -z $META ]] && META=$(sed -n 's/^META_GB=//p' "$CONF_ATUAL")
   [[ -z $AUTO ]] && AUTO=$(sed -n 's/^AUTO_LIMPEZA=//p' "$CONF_ATUAL")
   if [[ -z $VIGIA ]]; then
-    [[ -f $HOME/Library/LaunchAgents/com.disco-livre.vigia.plist ]] && VIGIA=sim || VIGIA=nao
+    [[ -f $HOME/Library/LaunchAgents/io.github.luizfelipermoraes.diskgrid.vigia.plist || -n $VIGIAVA ]] && VIGIA=sim || VIGIA=nao
   fi
 fi
 if (( PERGUNTAR )); then
@@ -84,13 +87,13 @@ fi
 [[ $VIGIA == [nN]* ]] && VIGIA=nao || VIGIA=sim
 [[ $AUTO == [sSyY]* ]] && AUTO=sim || AUTO=nao
 
-"$BIN/disco-livre" config meta "$META" >/dev/null
-"$BIN/disco-livre" config auto-limpeza "$AUTO" >/dev/null
+"$BIN/diskgrid" config meta "$META" >/dev/null
+"$BIN/diskgrid" config auto-limpeza "$AUTO" >/dev/null
 print -r -- "${G}✓${N} Meta: $META GB livres · limpeza automática: $AUTO"
 if [[ $VIGIA == sim ]]; then
-  "$BIN/disco-livre" ativar
-elif [[ -f $HOME/Library/LaunchAgents/com.disco-livre.vigia.plist ]]; then
-  "$BIN/disco-livre" desativar >/dev/null
+  "$BIN/diskgrid" ativar
+elif [[ -f $HOME/Library/LaunchAgents/io.github.luizfelipermoraes.diskgrid.vigia.plist ]]; then
+  "$BIN/diskgrid" desativar >/dev/null
 fi
 
 # 4. App da barra de menus
@@ -99,10 +102,10 @@ APP_OK= DEST=
 instalar_app() {   # $1 = pasta do .app
   DEST=/Applications
   [[ -w $DEST ]] || { DEST="$HOME/Applications"; mkdir -p "$DEST"; }
-  pkill -x DiscoLivre 2>/dev/null || true
-  rm -rf "$DEST/Disco Livre.app"
-  ditto "$1" "$DEST/Disco Livre.app"
-  xattr -dr com.apple.quarantine "$DEST/Disco Livre.app" 2>/dev/null || true
+  pkill -x DiskGrid 2>/dev/null || true
+  rm -rf "$DEST/DiskGrid.app"
+  ditto "$1" "$DEST/DiskGrid.app"
+  xattr -dr com.apple.quarantine "$DEST/DiskGrid.app" 2>/dev/null || true
   APP_OK=1
 }
 
@@ -110,13 +113,13 @@ compilar_app() {
   command -v swiftc >/dev/null 2>&1 || return 1
   print -r -- "  Compilando o app (uns 30 segundos)…"
   app/build.sh >/dev/null 2>&1 || return 1
-  instalar_app "app/build/Disco Livre.app"
+  instalar_app "app/build/DiskGrid.app"
 }
 
 if [[ -z $SEM_APP ]]; then
   compilar_app || true
   if [[ -n $APP_OK ]]; then
-    print -r -- "${G}✓${N} App em ${DEST/#$HOME/~}/Disco Livre.app"
+    print -r -- "${G}✓${N} App em ${DEST/#$HOME/~}/DiskGrid.app"
   else
     print -r -- "${Y}!${N} Não consegui instalar o app da barra de menus. A ferramenta de terminal funciona normalmente."
     print -r -- "  ${D}Pra tentar compilar: xcode-select --install e depois ./install.sh${N}"
@@ -130,17 +133,17 @@ print -r -- "${G}${B}Pronto!${N} 🎉"
 if [[ -z $NAO_ABRIR ]]; then
   if [[ -n $APP_OK ]]; then
     if [[ -n $ATUALIZANDO ]]; then
-      open "$DEST/Disco Livre.app"
-      print -r -- "Atualizado! O Disco Livre está de volta na barra de menus."
+      open "$DEST/DiskGrid.app"
+      print -r -- "Atualizado! O DiskGrid está de volta na barra de menus."
     else
-      open "$DEST/Disco Livre.app"
+      open "$DEST/DiskGrid.app"
       print -r -- ""
-      print -r -- "👉 ${B}Olhe lá em cima, na barra de menus:${N} o Disco Livre abriu a análise geral do seu Mac."
+      print -r -- "👉 ${B}Olhe lá em cima, na barra de menus:${N} o DiskGrid abriu a análise geral do seu Mac."
       print -r -- "   Ele mostra quanto espaço escondido encontrou e você escolhe o que limpar."
     fi
   elif (( PERGUNTAR )); then
-    "$BIN/disco-livre" geral
+    "$BIN/diskgrid" geral
   fi
 else
-  print -r -- "  ${D}Próximo passo: disco-livre geral (análise geral do Mac)${N}"
+  print -r -- "  ${D}Próximo passo: diskgrid geral (análise geral do Mac)${N}"
 fi

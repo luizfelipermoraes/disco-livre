@@ -1,4 +1,4 @@
-// Disco Livre — o disco como mapa, na barra de menus.
+// DiskGrid — o disco como mapa, na barra de menus.
 // Este arquivo cuida do ícone na barra e do painel. As telas estão em Telas.swift.
 import AppKit
 import SwiftUI
@@ -20,6 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var alvo = NSRect.zero, animando = false   // onde o painel está ou vai parar
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        if CLI.deTeste == nil, Instalador.trocarNome() { return }
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let b = item.button {
             b.image = Marca.simbolo(alerta: false)
@@ -65,7 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         painel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .ignoresCycle]
         painel.isReleasedWhenClosed = false
         painel.hidesOnDeactivate = false
-        painel.title = "Disco Livre"
+        painel.title = "DiskGrid"
         painel.aoEsc = { [weak self] in
             guard let self else { return }
             if self.estado.limpando || (self.estado.tela == .disco && self.estado.pilha.isEmpty) { self.fechar() } else { self.estado.voltar() }
@@ -185,7 +186,7 @@ struct Moldura: View {
 
 #if !FOTOS
 @main
-enum DiscoLivreApp {
+enum DiskGridApp {
     static func main() {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)

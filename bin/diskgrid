@@ -1,22 +1,31 @@
 #!/bin/zsh
-# disco-livre — vigia o espaço do seu Mac e limpa só o que é lixo seguro.
+# diskgrid — vigia o espaço do seu Mac e limpa só o que é lixo seguro.
 # Licença MIT.
 
 emulate -R zsh
 setopt NULL_GLOB
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin:$PATH"
 
-VERSAO="2.2.0"
+VERSAO="3.0.0"
 SCRIPT="${0:A}"
-DIR_CONF="${DISCO_LIVRE_DIR:-$HOME/.config/disco-livre}"
+DIR_CONF="${DISKGRID_DIR:-$HOME/.config/diskgrid}"
 CONF="$DIR_CONF/config"
 HIST="$DIR_CONF/historico.csv"
 ESTADO="$DIR_CONF/estado"
-LOG="$HOME/Library/Logs/disco-livre.log"
-LABEL="com.disco-livre.vigia"
+LOG="$HOME/Library/Logs/diskgrid.log"
+ID="io.github.luizfelipermoraes.diskgrid"
+LABEL="$ID.vigia"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+PASTAS_APPS=(/Applications "$HOME/Applications")
+[[ -n $DISKGRID_DESTINO ]] && PASTAS_APPS=("$DISKGRID_DESTINO")   # só pra testes, igual ao instalar.sh
+# só pra testes: anota no arquivo $DISKGRID_TESTE em vez de mexer nas tarefas e permissões do Mac
+if [[ -n $DISKGRID_TESTE ]]; then
+  launchctl() { print -r -- "launchctl $*" >> "$DISKGRID_TESTE"; }
+  tccutil()   { print -r -- "tccutil $*" >> "$DISKGRID_TESTE"; }
+  pkill()     { print -r -- "pkill $*" >> "$DISKGRID_TESTE"; }
+fi
 
-# Padrões — mude com `disco-livre config`
+# Padrões — mude com `diskgrid config`
 META_GB=30            # espaço livre mínimo que você quer manter
 AUTO_LIMPEZA=nao      # limpar o lixo seguro sozinho quando ficar abaixo da meta
 LIMPAR_CRASH=sim      # apagar sozinho surtos de relatórios de crash
@@ -236,9 +245,9 @@ mandar_lixeira() {
 
 apagar_alvo() {
   local d
-  # modo de teste: faz tudo, menos apagar (DISCO_LIVRE_SIMULAR=lento espera 1 s por item)
-  [[ $DISCO_LIVRE_SIMULAR == lento ]] && sleep 1
-  [[ -n $DISCO_LIVRE_SIMULAR ]] && { print -r -- "[simulado] $1 $2" >> "$DIR_CONF/simulado.log"; return 0; }
+  # modo de teste: faz tudo, menos apagar (DISKGRID_SIMULAR=lento espera 1 s por item)
+  [[ $DISKGRID_SIMULAR == lento ]] && sleep 1
+  [[ -n $DISKGRID_SIMULAR ]] && { print -r -- "[simulado] $1 $2" >> "$DIR_CONF/simulado.log"; return 0; }
   case $1 in
     conteudo) find "$2" -mindepth 1 -delete 2>/dev/null ;;
     antigos)  find "$2" -type f -mtime +$LOG_DIAS -delete 2>/dev/null
@@ -256,28 +265,28 @@ vai_pra_lixeira() { [[ $1 == lixeira-* ]]; }
 
 dica() {
   case $1 in
-    */Crashpad*)                 print "Relatórios de crash — lixo. disco-livre limpar" ;;
+    */Crashpad*)                 print "Relatórios de crash — lixo. diskgrid limpar" ;;
     *"Adobe Camera Raw"*)        print "Cache do Lightroom. Lightroom → Ajustes → Desempenho: mude pro HD externo e limite o tamanho" ;;
     */Application\ Support/Google/Chrome|*/Application\ Support/Google) print "Perfis do Chrome (favoritos, logins). Apague perfis que não usa pelo próprio Chrome" ;;
-    */Caches/Google*)            print "Cache do Chrome — disco-livre limpar (com o Chrome fechado)" ;;
+    */Caches/Google*)            print "Cache do Chrome — diskgrid limpar (com o Chrome fechado)" ;;
     */.lmstudio*|*/.ollama*|*huggingface*) print "Modelos de IA locais. Apague os que não usa ou mova pro HD externo pelo app" ;;
     */.codex)                    print "Codex: histórico de conversas (sessions) e plugins. Arquive sessões antigas" ;;
     */Application\ Support/Codex) print "App do Codex. Se for grande, veja a pasta Crashpad dentro dela" ;;
     */Documents/Codex)           print "Pastas de trabalho que o Codex cria por data pra tarefas sem projeto" ;;
     */Claude/vm_bundles|*/Application\ Support/Claude) print "Claude Desktop (inclui a máquina virtual do Cowork)" ;;
     */.claude)                   print "Claude Code: histórico de sessões e projetos" ;;
-    */Movies/.gallery)           print "Stills da galeria do DaVinci Resolve. disco-livre mover pro HD externo" ;;
+    */Movies/.gallery)           print "Stills da galeria do DaVinci Resolve. diskgrid mover pro HD externo" ;;
     */CacheClip*)                print "Cache de render do DaVinci. No Resolve: Playback → Delete Render Cache" ;;
     */Blackmagic\ Design)        print "DaVinci Resolve (bancos de projetos, LUTs)" ;;
     */MobileSync*)               print "Backups de iPhone/iPad. Finder → seu iPhone → Gerenciar backups" ;;
     */Developer/CoreSimulator)   print "Simuladores iOS. xcrun simctl delete unavailable" ;;
-    */Developer/Xcode)           print "Xcode (DerivedData, arquivos de iOS). disco-livre limpar limpa o DerivedData" ;;
+    */Developer/Xcode)           print "Xcode (DerivedData, arquivos de iOS). diskgrid limpar limpa o DerivedData" ;;
     *[Dd]ocker*)                 print "Docker. docker system prune pra limpar imagens velhas" ;;
     */Steam)                     print "Jogos da Steam. Desinstale ou mova a biblioteca pelo app" ;;
     */Downloads)                 print "Downloads. Apague instaladores (.dmg, .zip, .pkg) antigos" ;;
     */Desktop)                   print "Mesa (Desktop). Capturas de tela costumam acumular aqui" ;;
-    */.npm|*/.cache|*/pnpm|*/Caches/pip) print "Cache de programação — disco-livre limpar" ;;
-    */Library/Logs)              print "Logs — disco-livre limpar apaga os antigos" ;;
+    */.npm|*/.cache|*/pnpm|*/Caches/pip) print "Cache de programação — diskgrid limpar" ;;
+    */Library/Logs)              print "Logs — diskgrid limpar apaga os antigos" ;;
     */Library/Containers)        print "Dados de apps da App Store. Veja qual app pesa em Ajustes → Armazenamento" ;;
     *WhatsApp*|*Telegram*)       print "Mídia de conversas. Limpe pelo próprio app (Armazenamento)" ;;
     */Caches/*)                  print "Cache de app — costuma ser seguro apagar com o app fechado" ;;
@@ -290,24 +299,24 @@ dica() {
 
 cmd_status() {
   local livre=$(livre_kb) total=$(total_kb) meta=$(( $(gb_kb $META_GB) ))
-  print -r -- "${B}disco-livre${N} ${D}$VERSAO${N}"
+  print -r -- "${B}diskgrid${N} ${D}$VERSAO${N}"
   print -r -- ""
   printf "  Espaço livre: %s%s%s de %s\n" "$B" "$(humano $livre)" "$N" "$(humano $total)"
   printf "  %s\n" "$(barra $(( total - livre )) $total)"
   if (( livre >= meta )); then
     printf "  Meta: %s GB livres  %s✓ dentro da meta%s (%s de folga)\n" "$META_GB" "$G" "$N" "$(humano $(( livre - meta )))"
   else
-    printf "  Meta: %s GB livres  %s✗ faltam %s%s → disco-livre analisar\n" "$META_GB" "$R" "$(humano $(( meta - livre )))" "$N"
+    printf "  Meta: %s GB livres  %s✗ faltam %s%s → diskgrid analisar\n" "$META_GB" "$R" "$(humano $(( meta - livre )))" "$N"
   fi
   print -r -- ""
   if ativo; then
     print -r -- "  Vigilância automática: ${G}ligada${N} (a cada ${INTERVALO_HORAS}h)"
   else
-    print -r -- "  Vigilância automática: ${Y}desligada${N} → disco-livre ativar"
+    print -r -- "  Vigilância automática: ${Y}desligada${N} → diskgrid ativar"
   fi
-  print -r -- "  Limpeza automática abaixo da meta: $AUTO_LIMPEZA  ${D}(disco-livre config auto-limpeza sim|nao)${N}"
+  print -r -- "  Limpeza automática abaixo da meta: $AUTO_LIMPEZA  ${D}(diskgrid config auto-limpeza sim|nao)${N}"
   print -r -- ""
-  print -r -- "  ${D}disco-livre ajuda — lista todos os comandos${N}"
+  print -r -- "  ${D}diskgrid ajuda — lista todos os comandos${N}"
 }
 
 cmd_limpar() {
@@ -341,7 +350,7 @@ cmd_limpar() {
   (( silencioso )) || print -r -- "  ${B}Total: $(humano $total)${N}"
 
   if (( ! executar )); then
-    print -r -- "  ${D}Simulação — nada foi apagado. Pra apagar: ${N}${C}disco-livre limpar --executar${N}"
+    print -r -- "  ${D}Simulação — nada foi apagado. Pra apagar: ${N}${C}diskgrid limpar --executar${N}"
     return 0
   fi
   if (( ! sim )) && ! confirmar "Apagar $(humano $total) de lixo seguro?"; then
@@ -434,7 +443,7 @@ medir_mapa() {
   trap 'PARAR=1' TERM INT
   print -rNn -- $raizes | nice xargs -0 -n1 -P4 /bin/sh -c '
     [ -e "$0/parar" ] && exit 0
-    [ "$DISCO_LIVRE_SIMULAR" = lento ] && sleep 1
+    [ "$DISKGRID_SIMULAR" = lento ] && sleep 1
     du -xk -d 2 "$1" 2>/dev/null | awk -F"\t" -v r="$1" "\$1>=1024 || \$2==r" > "$0/$$"; echo x' "$tmp" 2>/dev/null |
   while read -r l; do
     (( PARAR )) && { touch "$tmp/parar"; break; }
@@ -572,11 +581,11 @@ tarefas() {
     achou=1
     if [[ $tipo == reabre ]]; then
       print -r -- "  ${Y}⚠${N} ${B}$label${N} abre ${B}$info${N} sozinho e ${Y}reabre se você fechar${N}"
-      print -r -- "            ${D}↳ Se não reconhece: disco-livre pausar-tarefa $label${N}"
+      print -r -- "            ${D}↳ Se não reconhece: diskgrid pausar-tarefa $label${N}"
     else
       print -r -- "  ${R}✗${N} ${B}$label${N} está terminando com erro (código $info)"
       print -r -- "            ${D}↳ $(curto "$prog")${N}"
-      print -r -- "            ${D}↳ Se não usa mais: disco-livre pausar-tarefa $label${N}"
+      print -r -- "            ${D}↳ Se não usa mais: diskgrid pausar-tarefa $label${N}"
     fi
   done < <(listar_tarefas)
   (( achou )) || print -r -- "  ${G}Nenhuma tarefa com problema.${N}"
@@ -677,7 +686,7 @@ cmd_vigiar() {
       avisar "${c:h:t} está crashando sem parar" "Apaguei $n relatórios de crash ($(humano $tam)). Vale reiniciar ou atualizar o app."
     else
       log "surto de crash: ${c:h:t} — $n relatórios ($(humano $tam))"
-      avisar "${c:h:t} está crashando sem parar" "$n relatórios de crash ($(humano $tam)). Rode: disco-livre limpar"
+      avisar "${c:h:t} está crashando sem parar" "$n relatórios de crash ($(humano $tam)). Rode: diskgrid limpar"
     fi
   done
   livre=$(livre_kb)
@@ -688,7 +697,7 @@ cmd_vigiar() {
   queda=$(( maximo - livre ))
   if (( queda > $(gb_kb $ALERTA_QUEDA_GB) )) && pode_avisar queda 43200; then
     log "queda rápida: -$(humano $queda) em 24h"
-    avisar "Seu disco está enchendo rápido" "Você perdeu $(humano $queda) nas últimas 24h. Rode: disco-livre analisar"
+    avisar "Seu disco está enchendo rápido" "Você perdeu $(humano $queda) nas últimas 24h. Rode: diskgrid analisar"
   fi
 
   # 3) meta de espaço livre
@@ -700,7 +709,7 @@ cmd_vigiar() {
     fi
     if (( livre < meta )) && pode_avisar meta 21600; then
       log "abaixo da meta: $(humano $livre) livres (meta $META_GB GB)"
-      avisar "Pouco espaço: $(humano $livre) livres" "Sua meta é $META_GB GB. Rode: disco-livre analisar"
+      avisar "Pouco espaço: $(humano $livre) livres" "Sua meta é $META_GB GB. Rode: diskgrid analisar"
     fi
   fi
 }
@@ -708,7 +717,7 @@ cmd_vigiar() {
 salvar_config() {
   mkdir -p "$DIR_CONF"
   cat > "$CONF" <<EOF
-# disco-livre — configuração (edite à vontade ou use: disco-livre config)
+# diskgrid — configuração (edite à vontade ou use: diskgrid config)
 META_GB=$META_GB
 AUTO_LIMPEZA=$AUTO_LIMPEZA
 LIMPAR_CRASH=$LIMPAR_CRASH
@@ -729,18 +738,18 @@ cmd_config() {
     print -r -- "  logs-dias      $LOG_DIAS          idade pra log virar lixo"
     print -r -- "  alerta-queda   $ALERTA_QUEDA_GB GB      avisar se perder isso em 24h"
     print -r -- ""
-    print -r -- "  ${D}Ex.: disco-livre config meta 30${N}"
+    print -r -- "  ${D}Ex.: diskgrid config meta 30${N}"
     return 0
   fi
   local chave=$1 valor=$2
   case $chave in
-    meta)         [[ $valor == <1-> ]] || erro "use: disco-livre config meta 30"; META_GB=$valor ;;
+    meta)         [[ $valor == <1-> ]] || erro "use: diskgrid config meta 30"; META_GB=$valor ;;
     auto-limpeza) [[ $valor == (sim|nao) ]] || erro "use: sim ou nao"; AUTO_LIMPEZA=$valor ;;
     limpar-crash) [[ $valor == (sim|nao) ]] || erro "use: sim ou nao"; LIMPAR_CRASH=$valor ;;
     intervalo)    [[ $valor == <1-24> ]] || erro "use um número de horas (1 a 24)"; INTERVALO_HORAS=$valor ;;
     logs-dias)    [[ $valor == <1-> ]] || erro "use um número de dias"; LOG_DIAS=$valor ;;
     alerta-queda) [[ $valor == <1-> ]] || erro "use um número em GB"; ALERTA_QUEDA_GB=$valor ;;
-    *) erro "opção desconhecida: $chave (veja: disco-livre config)" ;;
+    *) erro "opção desconhecida: $chave (veja: diskgrid config)" ;;
   esac
   salvar_config
   print -r -- "${G}✓${N} $chave = $valor"
@@ -776,23 +785,64 @@ cmd_desativar() {
   print -r -- "${G}✓${N} Vigilância desligada."
 }
 
+# onde o app está. O nome da pasta pode ser o antigo (veja cmd_migrar), então quem decide é o identificador.
+apps_instalados() {
+  local a
+  for a in $^PASTAS_APPS/{DiskGrid,"Disco Livre"}.app(N/); do
+    [[ $(defaults read "$a/Contents/Info" CFBundleIdentifier 2>/dev/null) == $ID ]] && print -r -- "$a"
+  done
+}
+
+# ─── nome antigo ──────────────────────────────────────────────────────────
+# Até a 2.2 este app se chamava Disco Livre. Traz o que a pessoa já tinha escolhido e aposenta o antigo.
+# O Disco Livre original, de outro autor, usa os mesmos lugares: só mexe no que tem a marca das nossas versões.
+
+nosso_antigo() { [[ -f $1 ]] && grep -q '^cmd_mapa()' "$1"; }
+
+# imprime "vigia" se a vigilância estava ligada: quem chama liga a nova depois de instalar a ferramenta
+cmd_migrar() {
+  local cli="$HOME/.local/bin/disco-livre" conf="$HOME/.config/disco-livre" log_antigo="$HOME/Library/Logs/disco-livre.log"
+  local rotulo=com.disco-livre.vigia tarefa="$HOME/Library/LaunchAgents/com.disco-livre.vigia.plist" app p
+  for app in $^PASTAS_APPS/"Disco Livre.app"(N/); do
+    nosso_antigo "$app/Contents/Resources/disco-livre" || continue
+    pkill -f "^$app/Contents/MacOS/DiscoLivre"
+    mkdir -p "$HOME/.Trash"
+    mv "$app" "$HOME/.Trash/Disco Livre $(date +%H.%M.%S).app" 2>/dev/null && log "o Disco Livre virou DiskGrid: app antigo → Lixeira"
+  done
+  nosso_antigo "$cli" || return 0
+  [[ -f $tarefa ]] && print vigia
+  launchctl bootout "gui/$UID/$rotulo" 2>/dev/null
+  rm -f "$tarefa"
+  if [[ -d $conf && ! -f $CONF ]]; then
+    mkdir -p "$DIR_CONF" && cp -Rp "$conf/." "$DIR_CONF/" && rm -rf "$conf"
+  fi
+  if [[ -f $log_antigo ]]; then cat "$log_antigo" >> "$LOG" && rm -f "$log_antigo"; fi
+  for p in "$HOME/.claude/skills/disco-livre" "$HOME/.codex/skills/disco-livre"; do
+    [[ -L $p ]] || rm -rf "$p"   # atalho pra outra pasta é da pessoa
+  done
+  tccutil reset All com.disco-livre.app >/dev/null 2>&1
+  rm -f "$cli"
+  return 0
+}
+
 # remove tudo: vigilância, comando, skills, configuração, permissões e o app
 cmd_desinstalar() {
   launchctl bootout "gui/$UID/$LABEL" 2>/dev/null
+  local app
   rm -f "$PLIST"
-  rm -f "$HOME/.local/bin/disco-livre"
-  rm -rf "$HOME/.claude/skills/disco-livre" "$HOME/.codex/skills/disco-livre" "$DIR_CONF"
-  tccutil reset All com.disco-livre.app >/dev/null 2>&1   # esquece as permissões que o macOS tinha dado
-  [[ -z $DISCO_LIVRE_DE_APP ]] && pkill -x DiscoLivre 2>/dev/null
-  rm -rf "/Applications/Disco Livre.app" "$HOME/Applications/Disco Livre.app"
-  print -r -- "${G}✓${N} Disco Livre removido. (O histórico fica em $(curto "$LOG"))"
+  rm -f "$HOME/.local/bin/diskgrid"
+  rm -rf "$HOME/.claude/skills/diskgrid" "$HOME/.codex/skills/diskgrid" "$DIR_CONF"
+  tccutil reset All $ID >/dev/null 2>&1   # esquece as permissões que o macOS tinha dado
+  [[ -z $DISKGRID_DE_APP ]] && pkill -x DiskGrid 2>/dev/null
+  for app in ${(f)"$(apps_instalados)"}; do rm -rf "$app"; done
+  print -r -- "${G}✓${N} DiskGrid removido. (O histórico fica em $(curto "$LOG"))"
 }
 
 # o app foi apagado (arrastado pra Lixeira) mas o vigia ficou? Ele mesmo se remove.
 app_sumiu() {
   [[ -f $DIR_CONF/via-app ]] || return 1
-  [[ -d "/Applications/Disco Livre.app" || -d "$HOME/Applications/Disco Livre.app" ]] && return 1
-  [[ -n $(mdfind "kMDItemCFBundleIdentifier == 'com.disco-livre.app'" 2>/dev/null | head -1) ]] && return 1
+  [[ -n $(apps_instalados) ]] && return 1
+  [[ -n $(mdfind "kMDItemCFBundleIdentifier == '$ID'" 2>/dev/null | head -1) ]] && return 1
   return 0
 }
 
@@ -805,16 +855,16 @@ plist_da_tarefa() {
 }
 
 cmd_pausar_tarefa() {
-  [[ -n $1 ]] || erro "use: disco-livre pausar-tarefa <nome-da-tarefa>"
+  [[ -n $1 ]] || erro "use: diskgrid pausar-tarefa <nome-da-tarefa>"
   plist_da_tarefa "$1" >/dev/null || erro "não achei a tarefa $1 em ~/Library/LaunchAgents"
   launchctl bootout "gui/$UID/$1" 2>/dev/null
   launchctl disable "gui/$UID/$1"
   log "pausou tarefa: $1"
-  print -r -- "${G}✓${N} $1 parada e não volta ao reiniciar. Pra religar: disco-livre religar-tarefa $1"
+  print -r -- "${G}✓${N} $1 parada e não volta ao reiniciar. Pra religar: diskgrid religar-tarefa $1"
 }
 
 cmd_religar_tarefa() {
-  [[ -n $1 ]] || erro "use: disco-livre religar-tarefa <nome-da-tarefa>"
+  [[ -n $1 ]] || erro "use: diskgrid religar-tarefa <nome-da-tarefa>"
   local f
   f=$(plist_da_tarefa "$1") || erro "não achei a tarefa $1 em ~/Library/LaunchAgents"
   launchctl enable "gui/$UID/$1"
@@ -827,7 +877,7 @@ contar() { find "$1" -type f ! -name .DS_Store ! -name '._*' 2>/dev/null | wc -l
 bytes()  { find "$1" -type f ! -name .DS_Store ! -name '._*' -print0 2>/dev/null | xargs -0 stat -f%z 2>/dev/null | awk '{s+=$1} END{printf "%d\n", s}'; }
 
 cmd_mover() {
-  (( $# == 2 )) || erro "use: disco-livre mover <pasta> <pasta-de-destino-no-HD-externo>"
+  (( $# == 2 )) || erro "use: diskgrid mover <pasta> <pasta-de-destino-no-HD-externo>"
   local entrada=${1%/}
   [[ -L $entrada ]] && erro "$entrada já é um atalho — já foi movida"
   [[ -d $entrada ]] || erro "pasta não encontrada: $entrada"
@@ -924,7 +974,7 @@ comemorar() {   # $1 = livre antes (KB)
   if (( LIXEIRA_KB > 0 )); then
     print -r -- ""
     print -r -- "   🗑️   Mais ${B}$(humano $LIXEIRA_KB)${N} foram pra Lixeira (dá pra recuperar)."
-    print -r -- "       Pra liberar de vez: ${C}disco-livre esvaziar-lixeira${N}"
+    print -r -- "       Pra liberar de vez: ${C}diskgrid esvaziar-lixeira${N}"
   fi
   local p q
   for p in $PULADOS; do
@@ -933,14 +983,14 @@ comemorar() {   # $1 = livre antes (KB)
   print -r -- "  ${G}════════════════════════════════════════════════════${N}"
   if (( LIBERADO_KB >= 10485760 )); then
     print -r -- ""
-    print -r -- "   ☕ ${B}Que tal me pagar um café?${N} Foram $(humano $LIBERADO_KB) a menos no seu Mac."
-    print -r -- "      O Disco Livre é grátis e vai continuar assim. Um Pix de qualquer valor ajuda."
+    print -r -- "   ☕ O DiskGrid nasceu do Disco Livre, criado pelo ${B}Willian Claf${N}."
+    print -r -- "      Um Pix de qualquer valor apoia o trabalho dele."
     print -r -- "      Chave Pix: ${B}c6a0d335-775a-4a2e-bb7a-2dfbf3f2cb67${N}  ${D}(Willian Claf)${N}"
-    print -r -- "      ${D}Pra copiar o Pix Copia e Cola: disco-livre apoiar${N}"
+    print -r -- "      ${D}Pra copiar o Pix Copia e Cola: diskgrid apoiar${N}"
   elif (( LIBERADO_KB > 0 )); then
-    print -r -- "   ${D}☕ Curtiu? Me paga um café: disco-livre apoiar${N}"
+    print -r -- "   ${D}☕ Apoie o autor do Disco Livre original: diskgrid apoiar${N}"
   fi
-  (( LIBERADO_KB > 0 )) && avisar "Disco Livre" "Você liberou $(humano $LIBERADO_KB). Agora: $(humano $agora) livres."
+  (( LIBERADO_KB > 0 )) && avisar "DiskGrid" "Você liberou $(humano $LIBERADO_KB). Agora: $(humano $agora) livres."
 }
 
 cmd_geral() {
@@ -986,8 +1036,8 @@ cmd_geral() {
   if [[ ! -t 0 ]]; then
     _mostrar
     print -r -- ""
-    print -r -- "  Pra limpar, rode no Terminal: disco-livre geral"
-    print -r -- "  (ou, por uma IA: disco-livre dados geral  →  disco-livre limpar-itens <ids>)"
+    print -r -- "  Pra limpar, rode no Terminal: diskgrid geral"
+    print -r -- "  (ou, por uma IA: diskgrid dados geral  →  diskgrid limpar-itens <ids>)"
     return 0
   fi
 
@@ -1055,7 +1105,7 @@ cmd_limpar_itens() {
       *) quer[$a]=1 ;;
     esac
   done
-  (( ${#quer} )) || erro "use: disco-livre limpar-itens <id> [<id>…] [--json]  (ids em: disco-livre dados geral)"
+  (( ${#quer} )) || erro "use: diskgrid limpar-itens <id> [<id>…] [--json]  (ids em: diskgrid dados geral)"
 
   local -a escolhidas
   local l
@@ -1095,21 +1145,21 @@ PIX_COPIA_E_COLA="00020126580014br.gov.bcb.pix0136c6a0d335-775a-4a2e-bb7a-2dfbf3
 cmd_apoiar() {
   print -rn -- "$PIX_COPIA_E_COLA" | pbcopy 2>/dev/null
   print -r -- ""
-  print -r -- "  ☕ ${B}Me paga um café?${N}"
-  print -r -- "  O Disco Livre é grátis e vai continuar grátis. Se ele te ajudou,"
-  print -r -- "  um Pix de qualquer valor me ajuda a manter e melhorar."
+  print -r -- "  ☕ ${B}Apoie o Willian Claf${N}"
+  print -r -- "  O DiskGrid é grátis e nasceu do Disco Livre, criado por ele."
+  print -r -- "  Um Pix de qualquer valor apoia o trabalho original."
   print -r -- ""
   print -r -- "  ${G}✓${N} Pix Copia e Cola ${B}já está copiado${N}: é só colar no app do banco."
   print -r -- "  Chave Pix: ${B}$PIX_CHAVE${N}  ${D}(Willian Claf)${N}"
   print -r -- "  QR Code: em github.com/Willclaf/disco-livre#apoie"
   print -r -- ""
-  print -r -- "  Valeu demais! 💚"
+  print -r -- "  Obrigado!"
 }
 
 # ─── atualização ──────────────────────────────────────────────────────────
 
-REPO="luizfelipermoraes/disco-livre"
-API="${DISCO_LIVRE_API:-https://api.github.com/repos/$REPO/releases/latest}"   # a variável é só pra testes
+REPO="luizfelipermoraes/diskgrid"
+API="${DISKGRID_API:-https://api.github.com/repos/$REPO/releases/latest}"   # a variável é só pra testes
 
 ultima_versao() {
   curl -fsL --max-time 8 "$API" 2>/dev/null | sed -n 's/.*"tag_name": *"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -1
@@ -1124,8 +1174,7 @@ mais_nova() {
 # o instalador que veio dentro do app (ou o do projeto, se a ferramenta roda de lá)
 achar_instalador() {
   local f
-  for f in "/Applications/Disco Livre.app/Contents/Resources/instalar.sh" \
-           "$HOME/Applications/Disco Livre.app/Contents/Resources/instalar.sh" "${SCRIPT:h:h}/instalar.sh"; do
+  for f in ${^${(f)"$(apps_instalados)"}}/Contents/Resources/instalar.sh "${SCRIPT:h:h}/instalar.sh"; do
     [[ -f $f ]] && { print -r -- "$f"; return 0; }
   done
   return 1
@@ -1163,7 +1212,7 @@ cmd_dados() {
       print -r -- "{\"nova\":$(js "$nova")}"
       ;;
     pasta)  # o que há dentro de uma pasta
-      [[ -d $2 ]] || erro "use: disco-livre dados pasta <caminho>"
+      [[ -d $2 ]] || erro "use: diskgrid dados pasta <caminho>"
       print -rn -- "{\"itens\":["; filhos "${2%/}" | json_mapa; print -r -- "]}"
       ;;
     resumo)
@@ -1212,34 +1261,34 @@ cmd_dados() {
       done < <(linhas_geral --nova)
       print -r -- "]}"
       ;;
-    *) erro "use: disco-livre dados leve|mapa|pasta|resumo|pastas|geral" ;;
+    *) erro "use: diskgrid dados leve|mapa|pasta|resumo|pastas|geral" ;;
   esac
 }
 
 cmd_ajuda() {
   cat <<EOF
-${B}disco-livre${N} — mantém seu Mac com espaço livre
+${B}diskgrid${N} — mantém seu Mac com espaço livre
 
 ${B}Uso:${N}
-  disco-livre                      resumo: espaço livre, meta e vigilância
-  disco-livre geral                análise geral: acha o espaço escondido e você escolhe o que limpar
-  disco-livre analisar             raio-x completo: o que ocupa espaço e por quê
-  disco-livre limpar               mostra o lixo seguro (simulação)
-  disco-livre limpar --executar    apaga o lixo seguro (pede confirmação)
-  disco-livre esvaziar-lixeira     esvazia a Lixeira (pede confirmação)
-  disco-livre atualizar            instala a versão mais nova e mantém as configurações
-  disco-livre apoiar               ☕ me paga um café (Pix)
-  disco-livre mover <pasta> <dest> move uma pasta pro HD externo e deixa um atalho
+  diskgrid                      resumo: espaço livre, meta e vigilância
+  diskgrid geral                análise geral: acha o espaço escondido e você escolhe o que limpar
+  diskgrid analisar             raio-x completo: o que ocupa espaço e por quê
+  diskgrid limpar               mostra o lixo seguro (simulação)
+  diskgrid limpar --executar    apaga o lixo seguro (pede confirmação)
+  diskgrid esvaziar-lixeira     esvazia a Lixeira (pede confirmação)
+  diskgrid atualizar            instala a versão mais nova e mantém as configurações
+  diskgrid apoiar               apoia o autor do Disco Livre original (Pix)
+  diskgrid mover <pasta> <dest> move uma pasta pro HD externo e deixa um atalho
 
-  disco-livre ativar               liga a vigilância automática
-  disco-livre desativar            desliga a vigilância automática
-  disco-livre desinstalar          remove tudo (app, vigilância, comando, configuração)
-  disco-livre config               mostra/muda a configuração
-  disco-livre config meta 30       espaço livre mínimo (GB)
-  disco-livre config auto-limpeza sim   limpa sozinho quando passar da meta
+  diskgrid ativar               liga a vigilância automática
+  diskgrid desativar            desliga a vigilância automática
+  diskgrid desinstalar          remove tudo (app, vigilância, comando, configuração)
+  diskgrid config               mostra/muda a configuração
+  diskgrid config meta 30       espaço livre mínimo (GB)
+  diskgrid config auto-limpeza sim   limpa sozinho quando passar da meta
 
-  disco-livre pausar-tarefa <nome>  para uma tarefa em segundo plano (reversível)
-  disco-livre religar-tarefa <nome> religa uma tarefa pausada
+  diskgrid pausar-tarefa <nome>  para uma tarefa em segundo plano (reversível)
+  diskgrid religar-tarefa <nome> religa uma tarefa pausada
 
 ${B}O que a vigilância faz${N} (a cada ${INTERVALO_HORAS}h):
   • avisa quando o espaço livre fica abaixo da meta
@@ -1266,10 +1315,11 @@ case ${1:-status} in
   ativar)          cmd_ativar ;;
   desativar)       cmd_desativar ;;
   desinstalar)     cmd_desinstalar ;;
+  migrar)          cmd_migrar ;;
   mover)           shift; cmd_mover "$@" ;;
   pausar-tarefa)   cmd_pausar_tarefa "$2" ;;
   religar-tarefa)  cmd_religar_tarefa "$2" ;;
-  versao|-v|--version) print -r -- "disco-livre $VERSAO" ;;
+  versao|-v|--version) print -r -- "diskgrid $VERSAO" ;;
   ajuda|-h|--help) cmd_ajuda ;;
   *) print -r -- "Comando desconhecido: $1"; cmd_ajuda; exit 1 ;;
 esac
