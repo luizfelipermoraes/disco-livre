@@ -1,17 +1,12 @@
 // O desenho da marca: um disco com o canto recortado e um bloco no lugar.
-// Usado no ícone do app (icone.swift) e na barra de menus. Grade de 256, y pra baixo, como no Figma.
+// É o ícone do app (icone.swift), em grade de 256, y pra baixo, como no Figma. A barra de menus usa a mesma ideia, em contorno.
 import AppKit
 
 enum Marca {
-    /// Três cortes do mesmo desenho: quanto menor o tamanho final, maior o vão.
-    struct Corte { var raio, vao, canto, cantoFora: CGFloat; var concavo: CGFloat? = nil }
+    /// Dois cortes do mesmo desenho: quanto menor o tamanho final, maior o vão.
+    struct Corte { var raio, vao, canto, cantoFora: CGFloat }
     static let grande = Corte(raio: 82, vao: 11, canto: 9, cantoFora: 22)
     static let pequeno = Corte(raio: 88, vao: 16, canto: 8, cantoFora: 18)
-    /// Na barra de menus, 256 = 18 pt. Raio de 8 pt e vão de 2 pt põem as bordas retas em pixels inteiros.
-    /// O canto de dentro é quase vivo: redondo, em contorno, o disco vira uma lua.
-    static let barra = Corte(raio: 8 * pt, vao: 2 * pt, canto: 0.9 * pt, cantoFora: 2.4 * pt, concavo: 0.6 * pt)
-    static let traco: CGFloat = 1.5 * pt
-    private static let pt: CGFloat = 256 / 18
 
     private static let c: CGFloat = 128
 
@@ -19,7 +14,7 @@ enum Marca {
         let a = c - k.vao / 2, b = c + k.vao / 2, r = k.canto
         let ex = a - r - c, ey = sqrt(pow(k.raio - r, 2) - ex * ex)   // centro do canto arredondado, no topo
         let p = CGMutablePath()
-        let concavo = k.concavo ?? r + k.vao
+        let concavo = r + k.vao
         let angulo = atan2(-ey, ex)
         p.move(to: CGPoint(x: a, y: b - concavo))
         p.addLine(to: CGPoint(x: a, y: c - ey))
@@ -44,36 +39,56 @@ enum Marca {
         return p
     }
 
-    /// O "!" que entra no lugar do bloco quando o espaço está abaixo da meta.
-    static func alerta() -> CGPath {
-        let x = 13.5 * pt, l = 1.75 * pt, r = 1.1 * pt
-        let p = CGMutablePath()
-        p.addRoundedRect(in: CGRect(x: x - l / 2, y: 1 * pt, width: l, height: 4.1 * pt), cornerWidth: l / 2, cornerHeight: l / 2)
-        p.addEllipse(in: CGRect(x: x - r, y: 8 * pt - 2 * r, width: 2 * r, height: 2 * r))
-        return p
-    }
+    // ── barra de menus, em 18 pt ──
 
-    /// Contorno por dentro da forma: recorta nela e traça com o dobro da largura.
-    private static func contornar(_ g: CGContext, _ forma: CGPath) {
-        g.saveGState()
-        g.addPath(forma); g.clip()
-        g.addPath(forma); g.setLineWidth(traco * 2); g.setLineJoin(.round); g.strokePath()
-        g.restoreGState()
-    }
+    /// O bloco solto, no canto de cima. É ele que muda de cor quando falta espaço.
+    static let solto = CGRect(x: 10.5, y: 2, width: 5.5, height: 5.5)
+    static let raioSolto: CGFloat = 1.6
 
-    /// Ícone da barra de menus, 18 pt, que o macOS pinta conforme o fundo.
-    static func simbolo(alerta abaixo: Bool) -> NSImage {
+    /// O macOS pinta o ícone de preto ou branco conforme o fundo. Quando falta espaço, ele sai sem o bloco solto,
+    /// que é desenhado por cima, na cor do nível (BlocoDaBarra).
+    static func simbolo(_ nivel: Nivel) -> NSImage {
         let img = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             guard let g = NSGraphicsContext.current?.cgContext else { return false }
-            g.scaleBy(x: 18 / 256, y: 18 / 256)
-            g.setFillColor(.black)
-            g.setStrokeColor(.black)
-            contornar(g, disco(barra))
-            if abaixo { g.addPath(alerta()); g.fillPath() } else { contornar(g, bloco(barra)) }
+            let cantos: [(CGFloat, CGFloat, CGFloat)] = [(8.25, 2.75, 1.25), (8.25, 9.75, 1.25), (15.25, 9.75, 1.25),
+                                                         (15.25, 15.25, 2.75), (2.75, 15.25, 2.75), (2.75, 2.75, 2.75)]
+            let p = CGMutablePath()
+            p.move(to: CGPoint(x: 5.5, y: 2.75))
+            for (i, k) in cantos.enumerated() {
+                let seg = cantos[(i + 1) % cantos.count]
+                p.addArc(tangent1End: CGPoint(x: k.0, y: k.1), tangent2End: CGPoint(x: seg.0, y: seg.1), radius: k.2)
+            }
+            p.closeSubpath()
+            g.setStrokeColor(.black); g.setLineWidth(1.5)
+            g.addPath(p); g.strokePath()
+            if nivel == .normal {
+                g.setFillColor(.black)
+                g.addPath(CGPath(roundedRect: solto, cornerWidth: raioSolto, cornerHeight: raioSolto, transform: nil)); g.fillPath()
+            }
             return true
         }
         img.isTemplate = true
-        img.accessibilityDescription = abaixo ? "DiskGrid, abaixo da meta" : "DiskGrid"
+        img.accessibilityDescription = ["DiskGrid", "DiskGrid, abaixo da meta", "DiskGrid, espaço crítico"][nivel.rawValue]
         return img
+    }
+}
+
+/// Quanto espaço resta em relação à meta. Crítico é menos da metade dela.
+enum Nivel: Int { case normal, abaixo, critico }
+
+/// A cor do bloco solto, por cima do ícone da barra. Fica fora da imagem para o macOS continuar pintando o resto.
+final class BlocoDaBarra: NSView {
+    var nivel = Nivel.normal { didSet { isHidden = nivel == .normal; needsDisplay = true } }
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    override func viewDidChangeEffectiveAppearance() { needsDisplay = true }
+
+    override func draw(_ r: NSRect) {
+        guard nivel != .normal, let b = superview as? NSButton, let cel = b.cell as? NSButtonCell else { return }
+        let i = convert(cel.imageRect(forBounds: b.bounds), from: b), s = Marca.solto
+        let escuro = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        let cor: (CGFloat, CGFloat, CGFloat) = nivel == .abaixo ? (escuro ? (255, 214, 10) : (240, 170, 0)) : (escuro ? (255, 69, 58) : (255, 59, 48))
+        NSColor(srgbRed: cor.0 / 255, green: cor.1 / 255, blue: cor.2 / 255, alpha: 1).setFill()
+        let y = isFlipped ? i.minY + s.minY : i.maxY - s.maxY
+        NSBezierPath(roundedRect: NSRect(x: i.minX + s.minX, y: y, width: s.width, height: s.height), xRadius: Marca.raioSolto, yRadius: Marca.raioSolto).fill()
     }
 }

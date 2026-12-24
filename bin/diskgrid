@@ -6,7 +6,7 @@ emulate -R zsh
 setopt NULL_GLOB
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin:$PATH"
 
-VERSAO="3.0.0"
+VERSAO="3.0.1"
 SCRIPT="${0:A}"
 DIR_CONF="${DISKGRID_DIR:-$HOME/.config/diskgrid}"
 CONF="$DIR_CONF/config"

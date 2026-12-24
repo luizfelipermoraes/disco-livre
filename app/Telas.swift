@@ -351,7 +351,7 @@ struct PainelView: View {
         HStack(alignment: .firstTextBaseline, spacing: 5) {
             if let l = e.leve {
                 Text(tamanho(l.livre, so: true)).font(.system(size: 30, weight: .semibold)).kerning(-0.6)
-                    .foregroundStyle(l.abaixo ? Cor.alerta : Cor.texto)
+                    .foregroundStyle(l.nivel == .critico ? Cor.alerta : Cor.texto)
                     .rola(Double(l.livre))
                 Text("GB livres").font(.system(size: 13, weight: .medium)).foregroundStyle(Cor.texto2)
                 Spacer(minLength: 8)

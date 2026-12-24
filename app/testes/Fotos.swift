@@ -32,6 +32,7 @@ enum Fotos {
                 .map { Fatia(nome: $0.0, kb: kb($0.1), cam: "/x/" + $0.0, tipo: .arquivo) } + [Fatia(nome: "Outros", kb: kb(16.5), cam: "", tipo: .outros)])]
         telas.append(("pasta", e))
         telas.append(("abaixo", base(livre: 12)))
+        telas.append(("critico", base(livre: 6)))
         e = base(); e.tela = .limpeza; telas.append(("limpeza", e))
         e = base(); e.tela = .limpeza; e.limpando = true; e.feitos = ["Codex"]; telas.append(("limpando", e))
         e = base(livre: 40.7); e.ganho = kb(6.3); e.grupos = []; telas.append(("depois", e))
@@ -44,9 +45,9 @@ enum Fotos {
         for escuro in [false, true] {
             NSApplication.shared.appearance = NSAppearance(named: escuro ? .darkAqua : .aqua)
             let folha = VStack(alignment: .leading, spacing: 24) {
-                ForEach(0..<4) { l in
+                ForEach(0..<(telas.count + 2) / 3, id: \.self) { l in
                     HStack(alignment: .top, spacing: 24) {
-                        ForEach(0..<3) { c in
+                        ForEach(0..<min(3, telas.count - l * 3), id: \.self) { c in
                             PainelView().environmentObject(telas[l * 3 + c].1)
                                 .frame(height: telas[l * 3 + c].1.tela == .ajustes ? Painel.alturaAjustes : Painel.altura)
                                 .background(escuro ? Color(white: 0.118) : Color(white: 0.965))

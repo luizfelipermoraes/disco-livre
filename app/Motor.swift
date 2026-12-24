@@ -148,7 +148,11 @@ enum Instalador {
 struct Leve: Decodable {
     var livre: Int64; var total: Int64; var metaGb: Int
     var vigilancia: Bool; var autoLimpeza: Bool
-    var abaixo: Bool { livre * 1024 < Int64(metaGb) * 1_000_000_000 }
+    var nivel: Nivel {
+        let livres = livre * 1024, meta = Int64(metaGb) * 1_000_000_000
+        return livres >= meta ? .normal : livres * 2 >= meta ? .abaixo : .critico
+    }
+    var abaixo: Bool { nivel != .normal }
 }
 
 struct Medida: Decodable { var kb: Int64; var cam: String }

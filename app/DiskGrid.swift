@@ -17,16 +17,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var painel: JanelaPainel!
     var monitor: Any?
     var aberto = false
+    let blocoDaBarra = BlocoDaBarra()
     var alvo = NSRect.zero, animando = false   // onde o painel está ou vai parar
 
     func applicationDidFinishLaunching(_ n: Notification) {
         if CLI.deTeste == nil, Instalador.trocarNome() { return }
+        // Antes de tudo: é este pedido que põe o app na lista do Acesso Total ao Disco. Se ele tocar antes numa pasta
+        // protegida (Mesa, Documentos), o macOS guarda a recusa até o app fechar e não o registra mais.
+        _ = Estado.temAcesso()
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let b = item.button {
-            b.image = Marca.simbolo(alerta: false)
+            b.image = Marca.simbolo(.normal)
             b.imagePosition = .imageLeading
             b.target = self
             b.action = #selector(clique)
+            blocoDaBarra.frame = b.bounds
+            blocoDaBarra.autoresizingMask = [.width, .height]
+            b.addSubview(blocoDaBarra)
             b.sendAction(on: [.leftMouseDown, .rightMouseDown])
         }
         montarPainel()
@@ -115,7 +122,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func mudou() {
         if let l = estado.leve, let b = item.button {
             b.title = " " + tamanho(l.livre, casas: 0)
-            b.image = Marca.simbolo(alerta: l.abaixo)
+            b.image = Marca.simbolo(l.nivel)
+            blocoDaBarra.nivel = l.nivel
         }
         let q = quadro()
         guard aberto, alvo != q else { return }
