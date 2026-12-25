@@ -5,8 +5,10 @@
 emulate -R zsh
 setopt NULL_GLOB
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin:$PATH"
+# Aberto pelo Finder ou pela vigilância, o Mac não diz o idioma, e "Música" chegaria quebrado.
+if [[ ${${LC_ALL:-${LC_CTYPE:-$LANG}}:u} != *UTF-8* ]]; then unset LC_ALL; export LC_CTYPE=en_US.UTF-8; fi
 
-VERSAO="3.0.2"
+VERSAO="3.0.3"
 SCRIPT="${0:A}"
 DIR_CONF="${DISKGRID_DIR:-$HOME/.config/diskgrid}"
 CONF="$DIR_CONF/config"
@@ -478,6 +480,8 @@ json_mapa() {
 }
 
 cmd_mapa() {
+  # medido por uma versão que perdia os acentos (até a 3.0.2): mede de novo
+  [[ $1 == --cache && -f $CACHE_MAPA ]] && ! iconv -f UTF-8 -t UTF-8 "$CACHE_MAPA" >/dev/null 2>&1 && rm -f "$CACHE_MAPA"
   [[ $1 == --cache ]] && [[ ! -f $CACHE_MAPA ]] && { print -r -- "{}"; return 0; }
   if [[ $1 != --cache ]]; then medir_mapa || return 0; fi
   local bib sis
